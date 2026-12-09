@@ -187,10 +187,15 @@ function hxSheet(L){
     const j = segs.findIndex(g => g.ex.includes(e)); if (j >= 0 && segs[j].sub) m9HxSecOpen[`${L.id}|${k}|${j}`] = true; }
   return groups.map((g, k) => { const subs = new Set(g.ex.map(e => e.sub).filter(Boolean)).size;
     return hxAcc(`${L.id}|${k}`, g.sec || 'At the top of the sheet', hxCount(g.ex) + (subs ? ` · ${subs} parts` : ''), 'list', hxBody(L, g.ex, `${L.id}|${k}`)); }).join('') +
-    (L.tail.length ? hxAcc(`${L.id}|end`, 'End of the sheet', L.tail.map(t => t.title).filter(Boolean).map(esc).join(' · ') || 'Notes', 'info', hxTail(L)) : '');
+    (L.tail.length ? hxAcc(`${L.id}|end`, 'End of the ' + hxN(L), L.tail.map(t => t.title).filter(Boolean).map(esc).join(' · ') || 'Notes', 'info', hxTail(L)) : '');
 }
 function hxTail(L){
-  return L.tail.map(t => `<div class="inset stack g6">${t.title ? `<span class="b">${esc(t.title)}</span>` : ''}${t.notes.map(n => `<p class="sm" style="color: var(--ink)">${esc(n)}</p>`).join('')}</div>`).join('');
+  return L.tail.map(t => `<div class="inset stack g6">${t.title ? `<span class="b">${esc(t.title)}</span>` : ''}${t.phrases ? hxPhrases(t.phrases) : ''}${t.notes.map(n => `<p class="sm" style="color: var(--ink)">${esc(n)}</p>`).join('')}</div>`).join('');
+}
+function hxPhrases(ps){
+  return `<ul class="cols2">${ps.map(v => `<li><button type="button" class="term" aria-pressed="false" data-say="${m9say(v.ar)}" style="flex-direction: column; align-items: stretch; gap: 6px">
+    <span class="row g12" style="justify-content: space-between"><span class="ar ar-md" lang="ar" dir="rtl" style="flex: 1 1 auto; text-align: right">${esc(v.ar)}</span><span class="spk" aria-hidden="true">${m9i('volume', 18)}</span></span>
+    <span class="tl">${esc(v.lat)}</span><span class="en">${esc(v.en)}</span></button></li>`).join('')}</ul>`;
 }
 function m9Turns(L){
   return L.ex.map(e => { const you = m9mine(L, e);
@@ -259,11 +264,15 @@ function m9SearchVocab(t, norm){
 // History taking glossary entries (phrases and abbreviations) that match a search; tapping one opens that glossary.
 function hxSearchGloss(t, norm){
   const hits = [];
-  for (const set of (typeof HX !== 'undefined' && HX ? HX.sets : [])) for (const g of set.glossary) if ([g.ar, g.lat, g.abbr, g.en].some(x => x && norm(x).includes(t))) hits.push([set, g]);
+  const m = g => [g.ar, g.lat, g.abbr, g.en].some(x => x && norm(x).includes(t));
+  for (const set of (typeof HX !== 'undefined' && HX ? HX.sets : [])){
+    for (const g of set.glossary) if (m(g)) hits.push([set, g]);
+    for (const L of set.lessons) for (const tl of L.tail) for (const g of tl.phrases || []) if (m(g)) hits.push([set, g, L]);
+  }
   if (!hits.length) return '';
   return m9px(`<div class="eaa" id="hxghits"><section class="stack g10" style="margin-bottom: 16px"><div class="row between base"><h2 class="h3">${HX_NAME} glossary</h2><span class="xs">${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}</span></div>` +
-    hits.slice(0, 12).map(([set, g]) => `<button type="button" class="card hit" onclick="show('m9hxg',${set.n})"><span class="tile sm">${m9i('book', 16)}</span>
-      <span class="grow stack g6"><span class="row between wrap g8"><span class="pill green">${g.abbr ? 'Abbreviation' : 'Glossary phrase'}</span><span class="xs">${HX_NAME} · ${esc(set.title)}</span></span>
+    hits.slice(0, 12).map(([set, g, L]) => `<button type="button" class="card hit" onclick="${L ? `show('overview','${L.id}')` : `show('m9hxg',${set.n})`}"><span class="tile sm">${m9i('book', 16)}</span>
+      <span class="grow stack g6"><span class="row between wrap g8"><span class="pill green">${g.abbr ? 'Abbreviation' : L ? 'Useful phrase' : 'Glossary phrase'}</span><span class="xs">${HX_NAME} · ${esc(L ? L.title : set.title)}</span></span>
         ${g.abbr ? `<span class="stack g2"><span class="b" style="font-size: 17px">${esc(g.abbr)}</span><span class="en">${esc(g.en)}</span></span>`
           : `<span class="row between g12"><span class="stack g2"><span class="tl" style="font-size: 17px">${esc(g.lat)}</span><span class="en">${esc(g.en)}</span></span><span class="ar ar-md" lang="ar" dir="rtl" style="flex: 0 1 auto; max-width: 56%">${esc(g.ar)}</span></span>`}</span>
       <span class="chevr">${m9i('chevr', 18)}</span></button>`).join('') + `</section></div>`);
@@ -383,7 +392,7 @@ function hxSection(){
       const L = ls[0], s = S.lessons[L.id], n = L.ex.length;
       st = x === 'c' ? 'Complete' : x === 'p' ? (m9Pending(L.id) ? 'In progress · all lines confirmed' : `In progress · line ${s.idx} of ${n}`) : `${n} lines`;
       body = `<div class="inset stack g12" id="hxprog-${it.key}"><div class="row between base g12"><span class="b">Progress</span>${x === 'p' ? '<span class="pill amber">In progress</span>' : ''}</div>${hxGoBlock(L)}</div>` +
-        (it.set.about ? `<p class="xs" style="padding: 4px 6px">${esc(it.set.about)}</p>` : '');
+        (L.about ? `<p class="xs" style="padding: 4px 6px">${esc(L.about)}</p>` : '');
     }
     const icon = x === 'c' ? m9i('check', 18) : it.kind === 'sheets' ? `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${HX_SHEET_IC}</svg>` : m9i('users', 18);
     return `<div class="card ${open ? 'open' : ''}" id="hxitem-${it.key}">
@@ -426,8 +435,8 @@ function hxPreview(id){
       <section class="card pad stack g16" aria-label="About this ${hxN(L)}">
         <div class="stack g8"><span class="eyebrow">Lines</span>
           <div class="row wrap g6"><span class="who you">${m9i('mic', 14)}Doctor · ${ask} to ask</span>${ans ? `<span class="who other">Mother · ${ans} expected ${ans === 1 ? 'answer' : 'answers'}</span>` : ''}${other ? `<span class="who you">${other} sheet ${other === 1 ? 'note' : 'notes'}</span>` : ''}</div></div>
-        ${set.about ? `<div class="stack g4"><span class="eyebrow">About</span><p style="font-size: 15px; line-height: 1.5">${esc(set.about)}</p></div>` : ''}
-        <div class="stack g4"><span class="eyebrow">From</span><p style="font-size: 15px; line-height: 1.5">${esc(set.source)}${set.lessons.length > 1 ? `, ${hxN(L)} ${L.lesson} of ${set.lessons.length}` : ''}${L.pages ? ` (pages ${esc(L.pages)})` : ''}</p></div>
+        ${L.about ? `<div class="stack g4"><span class="eyebrow">About</span><p style="font-size: 15px; line-height: 1.5">${esc(L.about)}</p></div>` : ''}
+        <div class="stack g4"><span class="eyebrow">From</span><p style="font-size: 15px; line-height: 1.5">${esc(L.source || set.source)}${!L.source && set.lessons.length > 1 ? `, ${hxN(L)} ${L.lesson} of ${set.lessons.length}` : ''}${L.pages ? ` (pages ${esc(L.pages)})` : ''}</p></div>
       </section>
       <section class="card pad stack g12" aria-label="Start">${cta}</section></div>
       <section class="stack g12" aria-labelledby="tr-h">
@@ -680,7 +689,7 @@ function m9End(id){
         : `<div class="inset stack g10"><div class="row top g12"><span class="tile sm gray">${m9i('headset', 16)}</span><div class="grow stack g2"><span class="b">Tutor not set up</span><span class="sm">Practise aloud on your own or with a partner. To use the voice tutor, add your own key in Settings.</span></div></div>
           <button type="button" class="btn ghost sm" data-go="settings" style="align-self: flex-start">Open Settings</button></div>`}
     </section>
-    ${hx ? (L.tail.length ? `<section class="stack g10" aria-label="End of the sheet"><span class="eyebrow">End of the sheet</span>${hxTail(L)}</section>` : '') : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
+    ${hx ? (L.tail.length ? `<section class="stack g10" aria-label="End of the ${hxN(L)}"><span class="eyebrow">End of the ${hxN(L)}</span>${hxTail(L)}</section>` : '') : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
     <div class="stack g10">
       ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${hx ? (modDone && hxSet(L).kind !== 'conversation' ? 'All sheets complete' : hxNC(L) + ' complete') : modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="${hx ? 'hx' : 'm9'}">${hx ? HX_NAME : 'Module 09'}${m9i('right', 16)}</button></div>`
         : `<button type="button" class="btn primary lg block" id="m9complete">${m9i('check', 20)}${hx ? 'Complete ' + hxN(L) : 'Complete lesson'}</button>`}
