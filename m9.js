@@ -97,6 +97,8 @@ function m9Click(e){
     const card = acc.closest('.m9-accbox') || acc.closest('.m9-card'), open = card.classList.toggle('m9-open'), [kind, key] = acc.dataset.acc.split(':');
     acc.setAttribute('aria-expanded', open);
     ({ unit: m9Open, lab: m9LabOpen, case: m9CaseOpen, pat: m9PatOpen, sec: m9SecOpen, hx: m9HxOpen, hxs: m9HxSecOpen }[kind])[key] = open;
+    if (kind === 'hx' && open){ const acc = card.querySelector('.m9-acc'); let done = false; const go = () => { if (!done){ done = true; hxShowGo(card); } };
+      acc.addEventListener('transitionend', e => { if (e.target === acc) go(); }, { once: true }); setTimeout(go, 450); }   // after the card has opened (.3s)
   }
 }
 function m9Go(v, id){
@@ -187,7 +189,17 @@ function hxSheet(L){
     const j = segs.findIndex(g => g.ex.includes(e)); if (j >= 0 && segs[j].sub) m9HxSecOpen[`${L.id}|${k}|${j}`] = true; }
   return groups.map((g, k) => { const subs = new Set(g.ex.map(e => e.sub).filter(Boolean)).size;
     return hxAcc(`${L.id}|${k}`, g.sec || 'At the top of the sheet', hxCount(g.ex) + (subs ? ` · ${subs} parts` : ''), 'list', hxBody(L, g.ex, `${L.id}|${k}`)); }).join('') +
-    (L.tail.length ? hxAcc(`${L.id}|end`, 'End of the ' + hxN(L), L.tail.map(t => t.title).filter(Boolean).map(esc).join(' · ') || 'Notes', 'info', hxTail(L)) : '');
+    hxEnd(L);
+}
+// The end of a sheet or conversation (notes, the phrase table), as a section she opens; closed until she does
+var hxEnd = (L, k = 'end') => L.tail.length ? hxAcc(`${L.id}|${k}`, 'End of the ' + hxN(L), L.tail.map(t => t.title).filter(Boolean).map(esc).join(' · ') || 'Notes', 'info', hxTail(L)) : '';
+// Scroll so the opened card's Start / Resume clears the tab bar, never pushing the card's own title off the top
+function hxShowGo(card){
+  const btn = card.querySelector('[id^="hxprog-"] .m9-btn'), nav = document.getElementById('nav'), top = document.querySelector('.top');
+  if (!btn || !card.isConnected || !card.classList.contains('m9-open')) return;
+  const nr = nav ? nav.getBoundingClientRect() : null, bottom = nr && nr.top > innerHeight / 2 ? nr.top : innerHeight;
+  const need = btn.getBoundingClientRect().bottom + 12 - bottom, room = card.getBoundingClientRect().top - (top ? top.offsetHeight : 0) - 8;
+  if (need > 0) window.scrollBy(0, Math.min(need, Math.max(0, room)));
 }
 function hxTail(L){
   return L.tail.map(t => `<div class="inset stack g6">${t.title ? `<span class="b">${esc(t.title)}</span>` : ''}${t.phrases ? hxPhrases(t.phrases) : ''}${t.notes.map(n => `<p class="sm" style="color: var(--ink)">${esc(n)}</p>`).join('')}</div>`).join('');
@@ -432,13 +444,13 @@ function hxPreview(id){
   m9HxPage = true; m9Render(() => `${m9Head(HX_NAME, 'hx', `<div class="row g8">${pill}<span class="pill green">${m9code(L)}</span></div>`)}
     <div class="stack g4"><h1 class="h1">${esc(L.title)}</h1><p class="xs">${esc(m9unitText(L))}</p></div>
     <div class="layout"><div class="stack g16">
+      <section class="card pad stack g12" aria-label="Start">${cta}</section>
       <section class="card pad stack g16" aria-label="About this ${hxN(L)}">
         <div class="stack g8"><span class="eyebrow">Lines</span>
           <div class="row wrap g6"><span class="who you">${m9i('mic', 14)}Doctor · ${ask} to ask</span>${ans ? `<span class="who other">Mother · ${ans} expected ${ans === 1 ? 'answer' : 'answers'}</span>` : ''}${other ? `<span class="who you">${other} sheet ${other === 1 ? 'note' : 'notes'}</span>` : ''}</div></div>
         ${L.about ? `<div class="stack g4"><span class="eyebrow">About</span><p style="font-size: 15px; line-height: 1.5">${esc(L.about)}</p></div>` : ''}
         <div class="stack g4"><span class="eyebrow">From</span><p style="font-size: 15px; line-height: 1.5">${esc(L.source || set.source)}${!L.source && set.lessons.length > 1 ? `, ${hxN(L)} ${L.lesson} of ${set.lessons.length}` : ''}${L.pages ? ` (pages ${esc(L.pages)})` : ''}</p></div>
-      </section>
-      <section class="card pad stack g12" aria-label="Start">${cta}</section></div>
+      </section></div>
       <section class="stack g12" aria-labelledby="tr-h">
         <div class="row between base wrap g8"><div class="stack g2"><h2 class="h2" id="tr-h">The ${hxN(L)}</h2><span class="xs">${n} lines · ${hxGroups(L).length + (L.tail.length ? 1 : 0)} sections</span></div>
           <button type="button" class="btn ghost sm" id="hxAll"></button></div>
@@ -689,13 +701,14 @@ function m9End(id){
         : `<div class="inset stack g10"><div class="row top g12"><span class="tile sm gray">${m9i('headset', 16)}</span><div class="grow stack g2"><span class="b">Tutor not set up</span><span class="sm">Practise aloud on your own or with a partner. To use the voice tutor, add your own key in Settings.</span></div></div>
           <button type="button" class="btn ghost sm" data-go="settings" style="align-self: flex-start">Open Settings</button></div>`}
     </section>
-    ${hx ? (L.tail.length ? `<section class="stack g10" aria-label="End of the ${hxN(L)}"><span class="eyebrow">End of the ${hxN(L)}</span>${hxTail(L)}</section>` : '') : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
+    ${hx ? '' : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
     <div class="stack g10">
       ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${hx ? (modDone && hxSet(L).kind !== 'conversation' ? 'All sheets complete' : hxNC(L) + ' complete') : modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="${hx ? 'hx' : 'm9'}">${hx ? HX_NAME : 'Module 09'}${m9i('right', 16)}</button></div>`
         : `<button type="button" class="btn primary lg block" id="m9complete">${m9i('check', 20)}${hx ? 'Complete ' + hxN(L) : 'Complete lesson'}</button>`}
       <button type="button" class="btn ghost block" data-go="overview:${id}">${m9i('eye', 18)}${hx ? 'Review the ' + hxN(L) : 'Review the conversation'}</button>
       ${done ? '' : `<p class="note">${m9i('info', 16)}<span>Tap Complete when <em>you</em> feel ready. It’s your own confirmation, not a pronunciation score.</span></p>`}
-    </div>`, 'narrow');
+    </div>
+    ${hx ? hxEnd(L, 'fin') : ''}`, 'narrow');
   if (hasKey) m9WireTutor(L, L.ex[0], hx ? hxRolePrompt(L) : m9RolePrompt(L));
   const c = document.getElementById('m9complete');
   if (c) c.onclick = () => { c.disabled = true; if (!isDone(id)){ S.completed.push(id); save(); } show('m9end', id); };
