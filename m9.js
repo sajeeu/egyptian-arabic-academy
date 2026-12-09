@@ -199,12 +199,12 @@ function m9Turns(L){
 
 /* ---------- Home, Settings and Search hooks (used by index.html; plain classes, no prefixing) ---------- */
 // "Next in Pediatrics", then (straight under it) "Next in Pediatrics · History sheets"
-function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics', 'Pediatrics lesson', 'steth') + (HXL.length ? m9PedsCard(hxNext(), 'hxpeds', 'Next in History taking', 'History taking lesson', 'sheet') : ''); }
-function m9PedsCard(L, id, kicker, what, icon){
+function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics', 'Pediatrics lesson', 'steth') + (HXL.length ? m9PedsCard(hxNext(), 'hxpeds', 'Next in History taking', 'History taking lesson', 'sheet', 'hx') : ''); }
+function m9PedsCard(L, id, kicker, what, icon, page){
   if (!L || primary() === L) return '';
   const s = S.lessons[L.id], n = L.ex.length, idx = s ? s.idx : 1, conf = s ? s.confirmed : [], pend = m9Pending(L.id);
   const meta = pend ? 'All turns confirmed' : s ? `Turn ${idx} of ${n}` : `${n} turns`;
-  return `<button type="button" class="m9-peds" id="${id}" onclick="show('lesson','${L.id}')" aria-label="${s ? 'Resume' : 'Open'} ${what} ${label(L.id)}, ${esc(L.title)}, ${meta}">
+  return `<button type="button" class="m9-peds" id="${id}" onclick="${page ? `show('${page}')` : `show('lesson','${L.id}')`}" aria-label="${page ? `Open ${HX_NAME}. Next: ${label(L.id)}, ${esc(L.title)}, ${meta}` : `${s ? 'Resume' : 'Open'} ${what} ${label(L.id)}, ${esc(L.title)}, ${meta}`}">
     <span class="m9-peds-ic">${icon === 'sheet' ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HX_SHEET_IC}</svg>` : ic(icon)}</span>
     <span class="m9-peds-b"><span><span class="m9-peds-k">${kicker}</span><span class="m9-peds-t">${esc(L.title)}</span><span class="m9-peds-m">${m9code(L)} · ${meta}</span></span>
       <span class="m9-ptrack" aria-hidden="true">${m9Track(n, pend ? 0 : idx, conf)}</span></span>
