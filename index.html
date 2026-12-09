@@ -17,8 +17,8 @@
      own font, then switches when these arrive. -->
 <link rel="preload" as="style" id="fontcss" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="m9.css?v=20261209k">
-<link rel="stylesheet" href="translator.css?v=20261209k">
+<link rel="stylesheet" href="m9.css?v=20261209l">
+<link rel="stylesheet" href="translator.css?v=20261209l">
 <style>
 /* Layout: one calm column; green marks the way forward, sand marks Arabic detail. */
 :root{
@@ -558,16 +558,16 @@ dialog.modal[open]::backdrop{animation:eaa-fade .24s ease-out}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- ?v= is the release stamp: change it (here and on m9.css) whenever any of these files change, so phones fetch the new copy instead of a saved one. -->
-<script src="curriculum.js?v=20261209k"></script>
+<script src="curriculum.js?v=20261209l"></script>
 <!-- Module 09 (Pediatrics): lesson data, then its pages. The app still runs as Modules 01-08 if these fail to load. -->
-<script src="module9.js?v=20261209k"></script>
+<script src="module9.js?v=20261209l"></script>
 <!-- History taking: built from the sheet and conversation sources by pediatrics-history-sheets/build-hx.js; m9.js adds them to Module 09. -->
-<script src="pedhistory.js?v=20261209k"></script>
-<script src="m9.js?v=20261209k"></script>
+<script src="pedhistory.js?v=20261209l"></script>
+<script src="m9.js?v=20261209l"></script>
 <!-- Conversation Translator (its own tab). The app runs as before if it fails to load. Its recordings are kept in their own
      storage (never the lesson progress) and are included in Settings > Daily backup and the backup file. -->
 <script>var TR_IN_APP = true;</script>
-<script src="translator.js?v=20261209k"></script>
+<script src="translator.js?v=20261209l"></script>
 <script>
 /* ---------- State ---------- */
 const KEY = 'egyptian_academy_v92';
@@ -1138,7 +1138,7 @@ function dashboard(){
     </div>
     <div class="mod-tools">
       <div class="msearch" role="search">${ic('search')}<label class="sr" for="modq">Search lesson titles or IDs</label>
-        <input type="text" id="modq" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search lesson titles or IDs…">
+        <input type="text" id="modq" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search">
         <button class="mclear" id="modclear" aria-label="Clear search" hidden>${ic('xmark', 'sm')}</button></div>
       <button class="btn ghost" id="expandAll"></button>
     </div>
