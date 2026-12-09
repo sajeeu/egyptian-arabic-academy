@@ -97,8 +97,7 @@ function m9Click(e){
     const card = acc.closest('.m9-accbox') || acc.closest('.m9-card'), open = card.classList.toggle('m9-open'), [kind, key] = acc.dataset.acc.split(':');
     acc.setAttribute('aria-expanded', open);
     ({ unit: m9Open, lab: m9LabOpen, case: m9CaseOpen, pat: m9PatOpen, sec: m9SecOpen, hx: m9HxOpen, hxs: m9HxSecOpen }[kind])[key] = open;
-    if (kind === 'hx' && open){ const acc = card.querySelector('.m9-acc'); let done = false; const go = () => { if (!done){ done = true; hxShowGo(card); } };
-      acc.addEventListener('transitionend', e => { if (e.target === acc) go(); }, { once: true }); setTimeout(go, 450); }   // after the card has opened (.3s)
+    if (kind === 'hx' && open) hxShowGo(card);   // glides while the card opens
   }
 }
 function m9Go(v, id){
@@ -196,10 +195,23 @@ var hxEnd = (L, k = 'end') => L.tail.length ? hxAcc(`${L.id}|${k}`, 'End of the 
 // Scroll so the opened card's Start / Resume clears the tab bar, never pushing the card's own title off the top
 function hxShowGo(card){
   const btn = card.querySelector('[id^="hxprog-"] .m9-btn'), nav = document.getElementById('nav'), top = document.querySelector('.top');
-  if (!btn || !card.isConnected || !card.classList.contains('m9-open')) return;
+  if (!btn) return;
+  // The button already sits where it ends up (the card's content is laid out, only clipped while it opens), so the
+  // target is known now. Scroll toward it in step with the opening (.3s, same easing), so it is one smooth movement;
+  // the page can only scroll as far as the card has grown, which keeps the two together.
   const nr = nav ? nav.getBoundingClientRect() : null, bottom = nr && nr.top > innerHeight / 2 ? nr.top : innerHeight;
   const need = btn.getBoundingClientRect().bottom + 12 - bottom, room = card.getBoundingClientRect().top - (top ? top.offsetHeight : 0) - 8;
-  if (need > 0) window.scrollBy(0, Math.min(need, Math.max(0, room)));
+  if (need <= 0 || room <= 0) return;
+  const from = scrollY, to = from + Math.min(need, room), t0 = performance.now(), D = 300;
+  let stop = false; const quit = () => { stop = true; }, off = () => { removeEventListener('wheel', quit); removeEventListener('touchstart', quit); };
+  addEventListener('wheel', quit, { passive: true }); addEventListener('touchstart', quit, { passive: true });   // she scrolls herself: let her
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ requestAnimationFrame(() => { scrollTo(0, to); off(); }); return; }
+  const ease = p => 1 - Math.pow(1 - p, 3);
+  const step = now => { if (stop || !card.classList.contains('m9-open')) return off(); const p = Math.min(1, (now - t0) / D);
+    scrollTo(0, from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); else setTimeout(() => { if (!stop && scrollY < to - 1) scrollTo({ top: to, behavior: 'smooth' }); off(); }, 60); };
+  requestAnimationFrame(step);
+  // If frames are held back (a background tab), still end in the right place once the card is open
+  setTimeout(() => { if (!stop && card.classList.contains('m9-open') && scrollY < to - 1) scrollTo(0, to); }, 700);
 }
 function hxTail(L){
   return L.tail.map(t => `<div class="inset stack g6">${t.title ? `<span class="b">${esc(t.title)}</span>` : ''}${t.phrases ? hxPhrases(t.phrases) : ''}${t.notes.map(n => `<p class="sm" style="color: var(--ink)">${esc(n)}</p>`).join('')}</div>`).join('');
