@@ -256,6 +256,18 @@ function m9SearchVocab(t, norm){
         <span class="row between g12"><span class="stack g2"><span class="tl" style="font-size: 17px">${esc(v.lat)}</span><span class="en">${esc(v.en)}</span></span><span class="ar ar-md" lang="ar" dir="rtl" style="flex: 0 1 auto; max-width: 56%">${esc(v.ar)}</span></span></span>
       <span class="chevr">${m9i('chevr', 18)}</span></button>`).join('') + `</section></div>`);
 }
+// History taking glossary entries (phrases and abbreviations) that match a search; tapping one opens that glossary.
+function hxSearchGloss(t, norm){
+  const hits = [];
+  for (const set of (typeof HX !== 'undefined' && HX ? HX.sets : [])) for (const g of set.glossary) if ([g.ar, g.lat, g.abbr, g.en].some(x => x && norm(x).includes(t))) hits.push([set, g]);
+  if (!hits.length) return '';
+  return m9px(`<div class="eaa" id="hxghits"><section class="stack g10" style="margin-bottom: 16px"><div class="row between base"><h2 class="h3">${HX_NAME} glossary</h2><span class="xs">${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}</span></div>` +
+    hits.slice(0, 12).map(([set, g]) => `<button type="button" class="card hit" onclick="show('m9hxg',${set.n})"><span class="tile sm">${m9i('book', 16)}</span>
+      <span class="grow stack g6"><span class="row between wrap g8"><span class="pill green">${g.abbr ? 'Abbreviation' : 'Glossary phrase'}</span><span class="xs">${HX_NAME} · ${esc(set.title)}</span></span>
+        ${g.abbr ? `<span class="stack g2"><span class="b" style="font-size: 17px">${esc(g.abbr)}</span><span class="en">${esc(g.en)}</span></span>`
+          : `<span class="row between g12"><span class="stack g2"><span class="tl" style="font-size: 17px">${esc(g.lat)}</span><span class="en">${esc(g.en)}</span></span><span class="ar ar-md" lang="ar" dir="rtl" style="flex: 0 1 auto; max-width: 56%">${esc(g.ar)}</span></span>`}</span>
+      <span class="chevr">${m9i('chevr', 18)}</span></button>`).join('') + `</section></div>`);
+}
 function m9SearchWho(L, e){
   if (L.module !== 9) return '';
   const you = m9mine(L, e);
