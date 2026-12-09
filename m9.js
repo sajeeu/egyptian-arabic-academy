@@ -203,7 +203,7 @@ function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics
 function m9PedsCard(L, id, kicker, what, icon, page){
   if (!L || primary() === L) return '';
   const s = S.lessons[L.id], n = L.ex.length, idx = s ? s.idx : 1, conf = s ? s.confirmed : [], pend = m9Pending(L.id);
-  const meta = pend ? 'All turns confirmed' : s ? `Turn ${idx} of ${n}` : `${n} turns`;
+  const w = L.hx ? 'line' : 'turn', meta = pend ? `All ${w}s confirmed` : s ? `${L.hx ? 'Line' : 'Turn'} ${idx} of ${n}` : `${n} ${w}s`;
   return `<button type="button" class="m9-peds" id="${id}" onclick="${page ? `show('${page}')` : `show('lesson','${L.id}')`}" aria-label="${page ? `Open ${HX_NAME}. Next: ${label(L.id)}, ${esc(L.title)}, ${meta}` : `${s ? 'Resume' : 'Open'} ${what} ${label(L.id)}, ${esc(L.title)}, ${meta}`}">
     <span class="m9-peds-ic">${icon === 'sheet' ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HX_SHEET_IC}</svg>` : ic(icon)}</span>
     <span class="m9-peds-b"><span><span class="m9-peds-k">${kicker}</span><span class="m9-peds-t">${esc(L.title)}</span><span class="m9-peds-m">${m9code(L)} · ${meta}</span></span>
@@ -353,8 +353,7 @@ function hxSection(){
     if (it.kind === 'sheets'){
       const set = it.set, next = ls.find(l => status(l.id) === 'in_progress') || ls.find(l => !isDone(l.id));
       st = `${c} of ${ls.length} ${hxPl(set)} complete${p ? ` · ${p} in progress` : ''}`;
-      body = `<p class="xs" style="padding: 4px 6px">The history questions from “${esc(set.source)}”, sheet by sheet, in the order they are printed.</p>
-        <div class="inset stack g12" id="hxprog-${it.key}">
+      body = `<div class="inset stack g12" id="hxprog-${it.key}">
           <div class="row between base g12"><span class="b">Progress</span><span class="xs b">${c} of ${ls.length} sheets complete</span></div>
           <div class="ubar" role="img" aria-label="${c} of ${ls.length} sheets complete">${ls.map(l => `<span><i class="p" style="width: ${status(l.id) === 'not_started' ? 0 : 100}%"></i><i style="width: ${isDone(l.id) ? 100 : 0}%"></i></span>`).join('')}</div>
           <p class="note">${m9i('info', 16)}<span>One bar segment per sheet.</span></p>
@@ -362,16 +361,17 @@ function hxSection(){
             <div class="stack g2"><span class="xs">${m9code(next)}</span><span class="b" style="font-size: 17px">${esc(next.title)}</span></div>`)}</div>`
             : `<div class="row g12"><span class="tile sm" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 18)}</span><span class="b">All ${ls.length} sheets complete</span></div>`}
         </div>
+        <p class="xs" style="padding: 4px 6px">The history questions from “${esc(set.source)}”, sheet by sheet, in the order they are printed.</p>
         <span class="eyebrow" style="padding: 10px 6px 2px">Sheets</span>` +
         ls.map(l => { const lx = m9st(l.id), s = S.lessons[l.id], n = l.ex.length;
-          const lst = lx === 'c' ? 'Complete' : lx === 'p' ? (m9Pending(l.id) ? 'In progress · all turns confirmed' : `In progress · turn ${s.idx} of ${n}`) : `${n} turns`;
+          const lst = lx === 'c' ? 'Complete' : lx === 'p' ? (m9Pending(l.id) ? 'In progress · all lines confirmed' : `In progress · line ${s.idx} of ${n}`) : `${n} lines`;
           return `<button type="button" class="lrow hxrow" data-go="overview:${l.id}"><svg class="st ${lx}" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${M9_ST}</svg><span class="grow stack"><span class="xs">L${m9pad(l.lesson)} · <span class="${lx === 'c' ? 'tc' : lx === 'p' ? 'tp' : ''}">${lst}</span></span><span class="lt">${esc(l.title)}</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>`; }).join('') +
         (set.glossary.length ? `<button type="button" class="lrow hxrow" data-go="m9hxg:${set.n}"><span class="tile sm gray" style="width: 20px; height: 20px; background: none">${m9i('book', 18)}</span><span class="grow stack"><span class="xs">${set.glossary.length} entries</span><span class="lt">Glossary</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>` : '');
     } else {
       const L = ls[0], s = S.lessons[L.id], n = L.ex.length;
       st = x === 'c' ? 'Complete' : x === 'p' ? (m9Pending(L.id) ? 'In progress · all lines confirmed' : `In progress · line ${s.idx} of ${n}`) : `${n} lines`;
-      body = (it.set.about ? `<p class="xs" style="padding: 4px 6px">${esc(it.set.about)}</p>` : '') +
-        `<div class="inset stack g12" id="hxprog-${it.key}"><div class="row between base g12"><span class="b">Progress</span>${x === 'p' ? '<span class="pill amber">In progress</span>' : ''}</div>${hxGoBlock(L)}</div>`;
+      body = `<div class="inset stack g12" id="hxprog-${it.key}"><div class="row between base g12"><span class="b">Progress</span>${x === 'p' ? '<span class="pill amber">In progress</span>' : ''}</div>${hxGoBlock(L)}</div>` +
+        (it.set.about ? `<p class="xs" style="padding: 4px 6px">${esc(it.set.about)}</p>` : '');
     }
     const icon = x === 'c' ? m9i('check', 18) : it.kind === 'sheets' ? `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${HX_SHEET_IC}</svg>` : m9i('users', 18);
     return `<div class="card ${open ? 'open' : ''}" id="hxitem-${it.key}">
@@ -426,7 +426,7 @@ function hxPreview(id){
         ${st === 'not_started' ? `<button type="button" class="btn primary block" data-go="start:${id}">${m9i('play', 18)}Start ${hxN(L)}</button>` : ''}
       </section></div>`);
   const rr = $app.querySelector('[data-raw="restart"]');
-  if (rr){ rr.outerHTML = `<p class="restart-why">${restartInfo(id, 'turn')}</p>${restartBtn()}`; wireRestart(id, 'turn'); }
+  if (rr){ rr.outerHTML = `<p class="restart-why">${restartInfo(id, 'line')}</p>${restartBtn()}`; wireRestart(id, 'line'); }
   hxWireAll();
 }
 // "Expand all" / "Collapse all" for the section cards of a sheet
@@ -515,8 +515,9 @@ Now run this role-play with her: ${L.roleplay}
 You play the other people (${L.speakers}) in Egyptian Arabic, giving varied and sometimes incomplete answers; she replies as the doctor. Start by setting the scene in one English sentence, then speak your first line in Arabic. If she is stuck, offer a line from the lesson. Keep each turn short and let her speak. Never tell her the lesson is complete; she confirms that herself in the app.`;
 }
 // History sheets: where the line sits on the sheet (section › sub-heading › group) and the notes printed with it
-function hxCtx(e){
-  const path = [e.sec, e.sub, e.grp].filter(Boolean);
+var hxPath = e => [e.sec, e.sub, e.grp].filter(Boolean).join(' › ');
+function hxCtx(e, withPath = true){
+  const path = withPath ? [e.sec, e.sub, e.grp].filter(Boolean) : [];
   return (e.before ? e.before.map(b => `<p class="note" style="justify-content: center; text-align: left">${m9i('info', 16)}<span>Before this, the sheet has the heading “${esc(b.sub)}”${b.notes.length ? ': ' + b.notes.map(esc).join(' · ') : ' with no questions under it'}</span></p>`).join('') : '') +
     (path.length ? `<p class="xs" style="text-align: center">${path.map(esc).join(' › ')}</p>` : '') +
     (e.notes ? e.notes.map(t => `<p class="note" style="justify-content: center; text-align: left">${m9i('info', 16)}<span>${esc(t)}</span></p>`).join('') : '');
@@ -563,9 +564,10 @@ function m9Lesson(id, opts = {}){
   const L = byId[id], st = status(id);
   if (st === 'not_started' || st === 'complete') return m9Preview(id);
   if (m9Pending(id)) return m9End(id);
+  const W = L.hx ? 'line' : 'turn', WC = L.hx ? 'Line' : 'Turn', SC = L.hx ? 'Section' : 'Scene';   // History taking: lines and sections
   const s = S.lessons[id], n = L.ex.length, v = viewOf(id, opts), ex = L.ex[v - 1], prev = L.ex[v - 2], you = m9mine(L, ex), len = ex.ar.length;
   const done = s.confirmed.includes(v);                              // Back / Forward can show a turn she already confirmed
-  const block = finishBlock(L, s, v, 'turn');                        // last turn, but others are still open
+  const block = finishBlock(L, s, v, W);                        // last turn, but others are still open
   const scenes = L.ex.filter(e => e.scene).map(e => ({ from: e.n, ...e.scene }));
   let scene = null; scenes.forEach(x => { if (v >= x.from) scene = x; });
   const tile = (key, name, lead, icon) => `<button type="button" class="atile${lead ? ' lead' : ''}" id="${key}" aria-pressed="false"><span class="atile-ic">${m9i(icon, 22)}</span>${name}</button>`;
@@ -574,19 +576,19 @@ function m9Lesson(id, opts = {}){
     <div class="stack g12">
       <div class="stack g2"><h1 class="h1">${esc(L.title)}</h1><span class="xs">${esc(m9unitText(L))}</span></div>
       <div class="stack g8" id="m9prog">
-        <div class="row between base g12"><span class="b" style="font-size: 14px">Turn ${v} of ${n}</span><span class="xs tc" style="color: var(--gink)">${s.confirmed.length} confirmed</span></div>
-        <div class="track" role="img" aria-label="Turn ${v} of ${n}, ${s.confirmed.length} confirmed">${m9Track(n, v, s.confirmed, L.ex)}</div>
-        ${scene ? `<div class="row wrap g8"><span class="pill blue">${esc(scene.title)}</span><span class="xs">Scene ${scene.n} of ${scenes.length}</span></div>` : ''}
+        <div class="row between base g12"><span class="b" style="font-size: 14px">${WC} ${v} of ${n}</span><span class="xs tc" style="color: var(--gink)">${s.confirmed.length} confirmed</span></div>
+        <div class="track" role="img" aria-label="${WC} ${v} of ${n}, ${s.confirmed.length} confirmed">${m9Track(n, v, s.confirmed, L.ex)}</div>
+        ${scene ? `<div class="row wrap g8"><span class="pill blue">${esc(scene.title)}</span><span class="xs">${SC} ${scene.n} of ${scenes.length}</span></div>` : ''}
       </div></div>
     <div class="layout rev">
       <div class="stack g12">
-        ${scene && scene.from === v ? `<div class="inset row g12"><span class="tile sm gray">${m9i('list', 16)}</span><div class="stack"><span class="eyebrow">New scene</span><span class="b">${esc(scene.title)}</span><span class="xs">${esc(scene.setting)}</span></div></div>` : ''}
+        ${scene && scene.from === v ? `<div class="inset row g12"><span class="tile sm gray">${m9i('list', 16)}</span><div class="stack"><span class="eyebrow">New ${SC.toLowerCase()}</span><span class="b">${esc(scene.title)}</span><span class="xs">${esc(scene.setting)}</span></div></div>` : ''}
         ${prev ? `<div class="prev"><span class="xs none">Before</span><span class="who none ${m9mine(L, prev) ? 'you' : 'other'}">${esc(prev.who)}</span><span class="ar" lang="ar" dir="rtl">${esc(prev.ar)}</span></div>` : ''}
         <section class="card turncard grow ${you ? 'you' : 'other'}" aria-label="${you ? 'You say this' : 'You hear this'}">
           <div class="band">${m9i(you ? 'mic' : 'ear', 18)}<span>${L.hx ? hxBand(ex) : you ? 'You say this' : 'You hear this'}</span><span class="name">${esc(ex.who)}</span></div>
           <div class="turn-body stack g8 grow" style="justify-content: center">
             <div data-raw="nav"></div>
-            ${L.hx ? hxCtx(ex) : ''}
+            ${L.hx ? hxCtx(ex, false) : ''}
             <p class="ar ${len <= 22 ? 'ar-xl' : len <= 54 ? 'ar-lg' : 'ar-long'}" lang="ar" dir="rtl">${esc(ex.ar)}</p>
             <p class="tl" style="font-size: 18px">${esc(ex.lat)}</p><p class="en" style="font-size: 16px">${esc(ex.en)}</p></div>
           <div style="width: 100%; display: flex; justify-content: center; padding: 16px clamp(16px, 4cqw, 36px) clamp(20px, 4cqw, 32px)">
@@ -597,14 +599,14 @@ function m9Lesson(id, opts = {}){
         <section class='card tutor-card' aria-labelledby="tutor-h">
           <div class='tutor-head'><span class='tutor-ico'>${ic('headset')}</span>
             <div class='grow'><h2 id="tutor-h" class='tutor-t'>Practise with your tutor</h2>
-              <p class='tutor-d'>Talk out loud about this turn: say it, ask what it means, or role-play the scene. Stop whenever you like.</p></div></div>
+              <p class='tutor-d'>Talk out loud about this ${W}: say it, ask what it means, or ${L.hx ? 'practise taking the history' : 'role-play the scene'}. Stop whenever you like.</p></div></div>
           <button type="button" class='btn pale block' id="tutorStart" aria-pressed="false"></button>${M9_TUTORBOX}</section>
         <div class="stack g10 acts">
           ${done ? `<div data-raw="done"></div>
-          <button type="button" class="btn primary lg block go" id="toCur">Continue at turn ${s.idx}${m9i('right', 20)}</button>`
+          <button type="button" class="btn primary lg block go" id="toCur">Continue at ${W} ${s.idx}${m9i('right', 20)}</button>`
           : block ? `<button type="button" class="btn primary lg block go" id="ok" disabled aria-describedby="whyBlock">Complete &amp; next${m9i('right', 20)}</button>
           <div data-raw="block"></div>
-          <button type="button" class="btn ghost block" id="toOpen">${m9i('chevl', 17)}Go to turn ${block.first}</button>`
+          <button type="button" class="btn ghost block" id="toOpen">${m9i('chevl', 17)}Go to ${W} ${block.first}</button>`
           : `<button type="button" class="btn primary lg block go" id="ok">Complete &amp; next${m9i('right', 20)}</button>
           <button type="button" class="btn ghost block" id="again">${m9i('retry', 17)}Not complete — practise again</button>
           <div id="againMsg"></div>
@@ -613,11 +615,11 @@ function m9Lesson(id, opts = {}){
         </div></div></div>`, '', 'max-width: 1080px');
   const raw = $app.querySelector('[data-raw="finish"]'); if (raw) raw.outerHTML = finishNote(opts.justFinished);
   // Back / Forward, "confirmed" and Reset use the app's own markup and styles (shared with the other lessons)
-  $app.querySelector('[data-raw="nav"]').outerHTML = phraseNav(id, v, 'turn', `<span class="badge">Turn ${v}</span>`);
+  $app.querySelector('[data-raw="nav"]').outerHTML = phraseNav(id, v, W, L.hx && hxPath(ex) ? `<span class="xs" style="flex: 1; text-align: center; padding: 0 8px">${esc(hxPath(ex))}</span>` : '<span style="flex: 1"></span>');
   const rb = $app.querySelector('[data-raw="block"]'); if (rb) rb.outerHTML = `<div class="lblock" id="whyBlock">${ic('info', 'sm')}<span>${block.why}</span></div>`;
-  const rd = $app.querySelector('[data-raw="done"]'); if (rd) rd.outerHTML = `<div class="pdone">${ic('checkCircle', 'sm')}<span>You confirmed this turn</span></div>`;
-  $app.querySelector('[data-raw="reset"]').outerHTML = resetBtn(id, 'turn');
-  wireLessonNav(id, 'turn');
+  const rd = $app.querySelector('[data-raw="done"]'); if (rd) rd.outerHTML = `<div class="pdone">${ic('checkCircle', 'sm')}<span>You confirmed this ${W}</span></div>`;
+  $app.querySelector('[data-raw="reset"]').outerHTML = resetBtn(id, W);
+  wireLessonNav(id, W);
   document.getElementById('m9prog').classList.add('lprog');          // the app scrolls here when moving to the next turn on a phone
   const heard = document.getElementById('heard');
   const tiles = { play: document.getElementById('play'), slow: document.getElementById('slow'), mic: document.getElementById('mic') };
@@ -656,8 +658,8 @@ function m9End(id){
   m9Render(`${m9HeadL(L, `<span class="pill green">${m9code(L)}</span>`)}
     <div class="stack g12">
       <div class="stack g4"><h1 class="h1">${hx ? hxNC(L) + ' finished' : 'Conversation finished'}</h1><span class="xs">${esc(L.title)} · ${esc(m9unitText(L))}</span></div>
-      <div class="stack g8"><div class="row between base g12"><span class="b" style="font-size: 14px">Turn ${n} of ${n}</span><span class="xs" style="color: var(--gink)">${n} confirmed</span></div>
-        <div class="track" role="img" aria-label="All ${n} turns confirmed">${'<span class="done"></span>'.repeat(n)}</div></div></div>
+      <div class="stack g8"><div class="row between base g12"><span class="b" style="font-size: 14px">${hx ? 'Line' : 'Turn'} ${n} of ${n}</span><span class="xs" style="color: var(--gink)">${n} confirmed</span></div>
+        <div class="track" role="img" aria-label="All ${n} ${hx ? 'lines' : 'turns'} confirmed">${'<span class="done"></span>'.repeat(n)}</div></div></div>
     <section class="card pad stack g16" aria-labelledby="rp-h">
       <div class="row top g12"><span class="tile">${m9i('users', 22)}</span>
         <div class="grow stack g6"><h2 class="h3" id="rp-h">${hx ? 'Take the whole history' : 'Independent role-play'}</h2><p style="font-size: 16px; line-height: 1.55">${hx ? 'Ask the questions of this ' + hxN(L) + ' in order, out loud, as if the mother were in front of you. With the tutor, the tutor plays the mother and answers.' : esc(L.roleplay)}</p></div></div>
