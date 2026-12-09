@@ -17,8 +17,8 @@
      own font, then switches when these arrive. -->
 <link rel="preload" as="style" id="fontcss" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="m9.css?v=20261209a">
-<link rel="stylesheet" href="translator.css?v=20261209a">
+<link rel="stylesheet" href="m9.css?v=20261209c">
+<link rel="stylesheet" href="translator.css?v=20261209c">
 <style>
 /* Layout: one calm column; green marks the way forward, sand marks Arabic detail. */
 :root{
@@ -558,16 +558,16 @@ dialog.modal[open]::backdrop{animation:eaa-fade .24s ease-out}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- ?v= is the release stamp: change it (here and on m9.css) whenever any of these files change, so phones fetch the new copy instead of a saved one. -->
-<script src="curriculum.js?v=20261209a"></script>
+<script src="curriculum.js?v=20261209c"></script>
 <!-- Module 09 (Pediatrics): lesson data, then its pages. The app still runs as Modules 01-08 if these fail to load. -->
-<script src="module9.js?v=20261209a"></script>
+<script src="module9.js?v=20261209c"></script>
 <!-- Pediatrics › History sheets: built from the sheet sources by pediatrics-history-sheets/build-hx.js; m9.js adds them to Module 09. -->
-<script src="pedhistory.js?v=20261209a"></script>
-<script src="m9.js?v=20261209a"></script>
+<script src="pedhistory.js?v=20261209c"></script>
+<script src="m9.js?v=20261209c"></script>
 <!-- Conversation Translator (its own tab). The app runs as before if it fails to load. Its recordings are kept in their own
      storage (never the lesson progress) and are included in Settings > Daily backup and the backup file. -->
 <script>var TR_IN_APP = true;</script>
-<script src="translator.js?v=20261209a"></script>
+<script src="translator.js?v=20261209c"></script>
 <script>
 /* ---------- State ---------- */
 const KEY = 'egyptian_academy_v92';
@@ -576,6 +576,7 @@ const HAS_TR = typeof TR_VIEWS !== 'undefined' && !!TR_VIEWS;   // the Conversat
 const byId = Object.fromEntries(CURRICULUM.map(l => [l.id, l]));
 // Totals come from the curriculum, so adding a module later needs no other change.
 const MODULES = [...new Set(CURRICULUM.map(l => l.module))].sort((a, b) => a - b);
+const N_HX = typeof HXL !== 'undefined' ? HXL.length : 0;   // History sheets: standalone, counted on their own on Home
 const N_LESSONS = CURRICULUM.length, N_PHRASES = CURRICULUM.reduce((n, l) => n + l.ex.length, 0);
 // Module names, as given by the course author (not part of the curriculum file).
 const MODULE_NAMES = { 1: 'Greetings & Introductions', 2: 'Everyday Essentials', 3: 'Everyday Conversations', 4: 'Hospital Team Communication',
@@ -1043,7 +1044,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function show(view, id, opts = {}){
   stopTutor(); if ('speechSynthesis' in window) speechSynthesis.cancel(); sayJob?.stop();   // no sound carries on into the next page (the phone's voice or Google's)
   document.getElementById('m9sheet')?.remove();                 // Module 09's first-open note never stays over another page
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view || (view.startsWith('tr') && b.dataset.v === 'tr') || ((view === 'lesson' || view === 'overview' || view.startsWith('m9')) && b.dataset.v === 'dashboard')));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view || (view.startsWith('tr') && b.dataset.v === 'tr') || ((view === 'lesson' || view === 'overview' || view.startsWith('m9') || view === 'hx') && b.dataset.v === 'dashboard')));
   $app.classList.toggle('wide', view === 'dashboard');          // Home uses the wide two-column layout
   document.body.classList.toggle('on-settings', view === 'progress');   // see .pgw in the styles
   ({ dashboard, lesson, overview, search, progress, finished, ...(HAS_M9 ? M9_VIEWS : {}), ...(HAS_TR ? TR_VIEWS : {}) }[view])(id, opts);
@@ -1124,7 +1125,7 @@ function dashboard(){
   const stCls = { complete: 'c', in_progress: 'p', not_started: 'n' }, stText = { complete: 'Complete', in_progress: 'In progress', not_started: 'Not started' };
   const b = `
     <div>
-      <div class="hd-row"><h2 class="hd">All modules</h2><span class="hd-count">${MODULES.length} modules · ${N_LESSONS} lessons</span></div>
+      <div class="hd-row"><h2 class="hd">All modules</h2><span class="hd-count">${MODULES.length} modules · ${N_LESSONS - N_HX} lessons${N_HX ? ` · ${N_HX} history sheets` : ''}</span></div>
       <p class="mod-intro">Every lesson is listed with its own status. Search by lesson title or ID, or select View to preview a lesson without changing your progress.</p>
     </div>
     <div class="mod-tools">
@@ -1474,12 +1475,12 @@ function progress(_, opts){
   const hasKey = !!localStorage.getItem('gemini_key');
   const ph = confirmedCount();
   const modRows = MODULES.map(m => {
-    const ls = CURRICULUM.filter(l => l.module === m && !l.hx), c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;   // history sheets have their own line (m9SettingsBar)
+    const ls = CURRICULUM.filter(l => l.module === m && !l.hx), c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;   // history sheets have their own row (hxSettingsRow)
     const mm = String(m).padStart(2, '0'), full = c === ls.length;
     return `<div class="mrow${full ? ' done' : ''}"><span class="mnum${full ? ' done' : c || p ? ' active' : ''}"${full ? ` aria-label="Module ${mm} complete"` : ''}>${full ? ic('check') : mm}</span>
       <div class="mrow-b"><div class="mrow-t"><span class="mrow-n">${esc(MODULE_NAMES[m])}</span>
         <span class="mrow-c">${p ? `<span class="mrow-p">${p} in progress</span>` : ''}${full ? `<span class="conf">${ic('check')}Complete</span>` : `<span>${c}/${ls.length}</span>`}</span></div>
-        ${HAS_M9 && m === 9 ? m9SettingsBar(c, p) : `<div class="bar8" role="img" aria-label="${c} of ${ls.length} lessons complete${p ? `, ${p} in progress` : ''}">${ls.map(l => `<span class="${isDone(l.id) ? 'c' : status(l.id) === 'in_progress' ? 'p' : ''}"></span>`).join('')}</div>`}</div></div>`; }).join('');
+        ${HAS_M9 && m === 9 ? m9SettingsBar(c, p) : `<div class="bar8" role="img" aria-label="${c} of ${ls.length} lessons complete${p ? `, ${p} in progress` : ''}">${ls.map(l => `<span class="${isDone(l.id) ? 'c' : status(l.id) === 'in_progress' ? 'p' : ''}"></span>`).join('')}</div>`}</div></div>`; }).join('') + (HAS_M9 && typeof hxSettingsRow === 'function' ? hxSettingsRow() : '');
   $app.classList.add('wide');
   $app.innerHTML = `<div class="pgw">
     <h1 class="ltitle">Settings</h1>

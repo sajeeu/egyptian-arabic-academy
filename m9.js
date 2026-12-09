@@ -13,6 +13,8 @@ var HX = M9 && typeof PED_HISTORY !== 'undefined' ? PED_HISTORY : null;
 var HXL = HX ? HX.sets.flatMap(s => s.lessons) : [];
 if (HXL.length) CURRICULUM.push(...HXL);
 var hxSet = L => HX.sets.find(s => s.n === L.set);
+// History sheets icon: a clipboard with a medical cross (the history sheet)
+var HX_SHEET_IC = '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M10 14h4"/><path d="M12 12v4"/>';
 
 var M9I = {
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -65,13 +67,14 @@ function m9Track(n, idx, confirmed, scenesOf){
 
 /* ---------- Shell: render, clicks, audio, first-open note ---------- */
 var m9Says = [], m9Open = null, m9LabOpen = {}, m9CaseOpen = {}, m9PatOpen = {}, m9SecOpen = {}, m9HxOpen = {}, m9HxSecOpen = {};
+var m9HxPage = false;   // set by the History sheets pages just before they render (they share these page helpers)
 function m9Render(html, cls = '', style = ''){
   m9Says = [];
   $app.classList.add('wide');
   $app.innerHTML = m9px(`<div class="eaa"><div class="page ${cls}"${style ? ` style="${style}"` : ''}>${typeof html === 'function' ? html() : html}</div></div>`);
   const root = $app.firstElementChild;
   root.addEventListener('click', m9Click);
-  m9Sheet(root);
+  if (m9HxPage){ m9HxPage = false; const old = document.getElementById('m9sheet'); if (old) old.remove(); } else m9Sheet(root);
   return root;
 }
 function m9say(text){ m9Says.push(text); return m9Says.length - 1; }
@@ -116,6 +119,8 @@ function m9Sheet(root){
   ok.onclick = () => { S.m9 = { ...(S.m9 || {}), seen: true }; save(); document.getElementById('m9sheet').remove(); };
   ok.focus({ preventScroll: true });
 }
+// Back to History sheets for a sheet, to Module 09 for a Module 09 lesson
+function m9HeadL(L, right){ if (L.hx) m9HxPage = true; return L.hx ? m9Head('History sheets', 'hx', right) : m9Head('Module 09', 'm9', right); }
 function m9Head(backLabel, backGo, right){
   return `<div class="row between wrap g12"><button type="button" class="btn ghost sm back" data-go="${backGo}">${m9i('back', 16)}${backLabel}</button>${right}</div>`;
 }
@@ -185,13 +190,13 @@ function m9Turns(L){
 
 /* ---------- Home, Settings and Search hooks (used by index.html; plain classes, no prefixing) ---------- */
 // "Next in Pediatrics", then (straight under it) "Next in Pediatrics · History sheets"
-function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics', 'Pediatrics lesson') + (HXL.length ? m9PedsCard(hxNext(), 'hxpeds', 'Pediatrics · History sheets', 'History sheet') : ''); }
-function m9PedsCard(L, id, kicker, what){
+function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics', 'Pediatrics lesson', 'steth') + (HXL.length ? m9PedsCard(hxNext(), 'hxpeds', 'Next history sheet', 'History sheet', 'sheet') : ''); }
+function m9PedsCard(L, id, kicker, what, icon){
   if (!L || primary() === L) return '';
   const s = S.lessons[L.id], n = L.ex.length, idx = s ? s.idx : 1, conf = s ? s.confirmed : [], pend = m9Pending(L.id);
   const meta = pend ? 'All turns confirmed' : s ? `Turn ${idx} of ${n}` : `${n} turns`;
   return `<button type="button" class="m9-peds" id="${id}" onclick="show('lesson','${L.id}')" aria-label="${s ? 'Resume' : 'Open'} ${what} ${label(L.id)}, ${esc(L.title)}, ${meta}">
-    <span class="m9-peds-ic">${ic('steth')}</span>
+    <span class="m9-peds-ic">${icon === 'sheet' ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HX_SHEET_IC}</svg>` : ic(icon)}</span>
     <span class="m9-peds-b"><span><span class="m9-peds-k">${kicker}</span><span class="m9-peds-t">${esc(L.title)}</span><span class="m9-peds-m">${m9code(L)} · ${meta}</span></span>
       <span class="m9-ptrack" aria-hidden="true">${m9Track(n, pend ? 0 : idx, conf)}</span></span>
     <span class="m9-peds-go">${ic('playCircle')}</span></button>`;
@@ -201,7 +206,18 @@ function m9HomeRow(){
   const dots = M9.units.map(u => { const us = u.lessons.map(status); return `<span class="dot ${us.every(x => x === 'complete') ? 'c' : us.some(x => x !== 'not_started') ? 'p' : ''}"></span>`; }).join('');
   return `<button type="button" class="mod m9-modrow${c || p ? ' active' : ''}${full ? ' done' : ''}" id="m9row" onclick="show('m9')"><span class="mod-num"${full ? ' aria-label="Module 09 complete"' : ''}>${full ? ic('check') : '09'}</span>
     <span class="grow"><span class="mod-h">Module 09${full ? `<span class="mod-done">${ic('checkCircle', 'sm')}Module complete</span>` : ''}</span><span class="mod-name">${esc(MODULE_NAMES[9])}</span>
-      <span class="mod-count">${full ? `All ${ls.length} lessons complete` : `${c}/${ls.length} complete${p ? ` · ${p} in progress` : ''} · ${M9.units.length} units`}${HXL.length ? ` · ${HXL.filter(l => isDone(l.id)).length}/${HXL.length} history sheets` : ''}</span></span>
+      <span class="mod-count">${full ? `All ${ls.length} lessons complete` : `${c}/${ls.length} complete${p ? ` · ${p} in progress` : ''} · ${M9.units.length} units`}</span></span>
+    <span class="dots" aria-hidden="true">${dots}</span><span class="chev-box">${ic('right')}</span></button>` + hxHomeRow();
+}
+// All modules on Home: History sheets is its own row after Module 09 and opens its own page
+var hxIcon = () => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HX_SHEET_IC}</svg>`;
+function hxHomeRow(){
+  if (!HXL.length) return '';
+  const c = HXL.filter(l => isDone(l.id)).length, p = HXL.filter(l => status(l.id) === 'in_progress').length, full = c === HXL.length;
+  const dots = HXL.map(l => `<span class="dot ${m9st(l.id)}"></span>`).join('');
+  return `<button type="button" class="mod m9-modrow${c || p ? ' active' : ''}${full ? ' done' : ''}" id="hxrow" onclick="show('hx')"><span class="mod-num"${full ? ' aria-label="History sheets complete"' : ''}>${full ? ic('check') : hxIcon()}</span>
+    <span class="grow"><span class="mod-h">History sheets${full ? `<span class="mod-done">${ic('checkCircle', 'sm')}All complete</span>` : ''}</span><span class="mod-name">${HX.sets.length === 1 ? esc(HX.sets[0].title) : `${HX.sets.length} sets of sheets`}</span>
+      <span class="mod-count">${full ? `All ${HXL.length} sheets complete` : `${c}/${HXL.length} sheets complete${p ? ` · ${p} in progress` : ''} · ${HX.sets.length} ${HX.sets.length === 1 ? 'set' : 'sets'}`}</span></span>
     <span class="dots" aria-hidden="true">${dots}</span><span class="chev-box">${ic('right')}</span></button>`;
 }
 // Settings: one segment per unit, filled as its 4 lessons are completed; amber shows a lesson in progress.
@@ -209,8 +225,16 @@ function m9SettingsBar(c, p){
   return `<div class="m9-sbar" role="img" aria-label="${c} of ${M9.lessons.length} lessons complete${p ? `, ${p} in progress` : ''}">` + M9.units.map(u => {
     const uc = u.lessons.filter(isDone).length, up = u.lessons.filter(id => status(id) === 'in_progress').length;
     return `<span><i class="p" style="width:${(uc + up) * 100 / u.lessons.length}%"></i><i style="width:${uc * 100 / u.lessons.length}%"></i></span>`; }).join('') +
-    `</div><span class="m9-sbar-n">${M9.units.length} units · one segment per unit, filled as its ${M9.units[0].lessons.length} lessons are completed</span>` +
-    (HXL.length ? `<span class="m9-sbar-n" id="hxsbar">History sheets: ${HXL.filter(l => isDone(l.id)).length} of ${HXL.length} complete${HXL.some(l => status(l.id) === 'in_progress') ? ` · ${HXL.filter(l => status(l.id) === 'in_progress').length} in progress` : ''}</span>` : '');
+    `</div><span class="m9-sbar-n">${M9.units.length} units · one segment per unit, filled as its ${M9.units[0].lessons.length} lessons are completed</span>`;
+}
+// Settings: History sheets has its own row after the modules, one segment per sheet
+function hxSettingsRow(){
+  if (!HXL.length) return '';
+  const c = HXL.filter(l => isDone(l.id)).length, p = HXL.filter(l => status(l.id) === 'in_progress').length, full = c === HXL.length;
+  return `<div class="mrow${full ? ' done' : ''}" id="hxsrow"><span class="mnum${full ? ' done' : c || p ? ' active' : ''}">${full ? ic('check') : hxIcon()}</span>
+    <div class="mrow-b"><div class="mrow-t"><span class="mrow-n">History sheets</span>
+      <span class="mrow-c">${p ? `<span class="mrow-p">${p} in progress</span>` : ''}${full ? `<span class="conf">${ic('check')}Complete</span>` : `<span>${c}/${HXL.length}</span>`}</span></div>
+      <div class="bar8" role="img" aria-label="${c} of ${HXL.length} history sheets complete${p ? `, ${p} in progress` : ''}">${HXL.map(l => `<span class="${isDone(l.id) ? 'c' : status(l.id) === 'in_progress' ? 'p' : ''}"></span>`).join('')}</div></div></div>`;
 }
 // Search: vocabulary terms are their own result type and open the unit's vocabulary page.
 function m9SearchVocab(t, norm){
@@ -286,16 +310,45 @@ function m9Overview(){
         <button type="button" class="lrow" data-go="m9guide:safety"><span class="tile sm amber">${m9i('shield', 16)}</span><span class="grow stack"><span class="lt">Safety and scope</span><span class="xs">Language practice, not a clinical protocol</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>
       </div></div>
       <div class="stack" style="gap: 28px"><section class="stack g12" aria-labelledby="units-h">
-        <div class="row between base"><h2 class="h2" id="units-h">Units</h2><span class="xs">${unitsDone} of ${M9.units.length} units complete</span></div>${units}</section>${hxSection()}</div></div>`);
+        <div class="row between base"><h2 class="h2" id="units-h">Units</h2><span class="xs">${unitsDone} of ${M9.units.length} units complete</span></div>${units}</section></div></div>`);
 }
 
-/* ---------- History sheets: one card per set (source document), one row per sheet ---------- */
+/* ---------- History sheets: its own page. One card per set (source document), one row per sheet ---------- */
+function hxHome(){
+  const all = HXL.filter(l => isDone(l.id)).length, next = hxNext(), lines = HXL.reduce((n, l) => n + l.ex.length, 0);
+  let nextCard;
+  if (!next) nextCard = `<section class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="stack"><h2 class="h3">All history sheets complete</h2><span class="xs">All ${HXL.length} confirmed by you</span></div></section>`;
+  else { const s = S.lessons[next.id], n = next.ex.length, pend = m9Pending(next.id);
+    nextCard = s ? `<section class="card pad stack g12" aria-labelledby="hxn-h">
+      <div class="row between g12"><span class="eyebrow">Next sheet</span><span class="pill amber">In progress</span></div>
+      <div class="stack g4"><span class="xs">${m9code(next)} · ${esc(hxSet(next).title)}</span><h2 class="h3" id="hxn-h">${esc(next.title)}</h2></div>
+      <div class="stack g8"><div class="row between base"><span class="xs b">${pend ? 'All lines confirmed' : `Line ${s.idx} of ${n}`}</span><span class="xs tc">${s.confirmed.length} confirmed</span></div>
+        <div class="track" aria-hidden="true">${m9Track(n, pend ? 0 : s.idx, s.confirmed, next.ex)}</div></div>
+      <button type="button" class="btn primary block" data-go="lesson:${next.id}">${m9i('play', 18)}${pend ? 'Finish sheet' : 'Resume sheet'}</button></section>`
+    : `<section class="card pad stack g12" aria-labelledby="hxn-h">
+      <span class="eyebrow">${all ? 'Next sheet' : 'Start here'}</span>
+      <div class="stack g4"><span class="xs">${m9code(next)} · ${n} lines</span><h2 class="h3" id="hxn-h">${esc(next.title)}</h2></div>
+      <div class="row wrap g10"><button type="button" class="btn primary grow" data-go="start:${next.id}">${m9i('play', 18)}Start sheet</button>
+        <button type="button" class="btn ghost" data-go="overview:${next.id}">${m9i('eye', 18)}Preview</button></div></section>`; }
+  m9HxPage = true;
+  m9Render(() => `${m9Head('Home', 'home', '<span class="pill green">History sheets</span>')}
+    <div class="stack g4"><h1 class="h1">History sheets</h1>
+      <p class="xs">${HX.sets.length} ${HX.sets.length === 1 ? 'set' : 'sets'} · ${HXL.length} sheets · ${lines} lines</p>
+      <p class="sm">History taking, sheet by sheet: the questions you ask the mother, the answers to expect, and the notes printed on each sheet.</p></div>
+    <div class="layout"><div class="stack g16">
+      <section class="card pad stack g12" aria-labelledby="hxp-h">
+        <div class="row between base g12"><h2 class="h3" id="hxp-h">Sheet progress</h2><span class="xs b">${all} of ${HXL.length} sheets complete</span></div>
+        <div class="ubar" role="img" aria-label="${all} of ${HXL.length} sheets complete">${HXL.map(l => `<span><i class="p" style="width: ${status(l.id) === 'not_started' ? 0 : 100}%"></i><i style="width: ${isDone(l.id) ? 100 : 0}%"></i></span>`).join('')}</div>
+        <p class="note">${m9i('info', 16)}<span>One bar segment per sheet.</span></p></section>
+      ${nextCard}</div>
+      ${hxSection()}</div>`);
+}
 function hxSection(){
   if (!HX) return '';
   const all = HXL.filter(l => isDone(l.id)).length;
   const sets = HX.sets.map(set => {
     const ls = set.lessons, c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;
-    const open = m9HxOpen[set.n] ?? p > 0;   // closed until she is working in this set
+    const open = m9HxOpen[set.n] ?? (HX.sets.length === 1 || p > 0);   // one set: open; several: open where she is working
     return `<div class="card ${open ? 'open' : ''}" id="hxset${set.n}">
       <h3 style="font: inherit"><button type="button" class="acc-head" aria-expanded="${open}" data-acc="hx:${set.n}">
         <span class="mnum ${c === ls.length ? 'done' : c || p ? 'active' : ''}" style="font-size: 11px">${set.code}</span>
@@ -309,13 +362,12 @@ function hxSection(){
         (set.glossary.length ? `<button type="button" class="lrow hxrow" data-go="m9hxg:${set.n}"><span class="tile sm gray" style="width: 20px; height: 20px; background: none">${m9i('book', 18)}</span><span class="grow stack"><span class="xs">${set.glossary.length} entries</span><span class="lt">Glossary</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>` : '') +
       `</div></div></div></div>`; }).join('');
   return `<section class="stack g12" aria-labelledby="hx-h" id="hxsec">
-    <div class="row between base"><h2 class="h2" id="hx-h">History sheets</h2><span class="xs">${all} of ${HXL.length} sheets complete</span></div>
-    <p class="sm">History taking, sheet by sheet: the questions you ask the mother, the answers to expect, and the notes printed on each sheet.</p>${sets}</section>`;
+    <div class="row between base"><h2 class="h2" id="hx-h">Sets</h2><span class="xs">${all} of ${HXL.length} sheets complete</span></div>${sets}</section>`;
 }
 // The glossary printed with a set: Arabic phrases (tap to hear) and abbreviations
 function hxGlossary(n){
   const set = HX.sets.find(s => s.n === +n) || HX.sets[0], ph = set.glossary.filter(g => g.ar), ab = set.glossary.filter(g => g.abbr);
-  m9Render(() => `${m9Head('Module 09', 'm9', `<span class="pill green">${set.code}</span>`)}
+  m9HxPage = true; m9Render(() => `${m9Head('History sheets', 'hx', `<span class="pill green">${set.code}</span>`)}
     <div class="stack g4"><h1 class="h1">Glossary</h1><p class="xs">History sheets · ${esc(set.title)} · ${set.glossary.length} entries</p></div>
     <p class="note">${m9i('volume', 16)}<span>Phrases and abbreviations that recur across the sheets. Tap a phrase to hear it.</span></p>
     ${(m9HxSecOpen['g' + set.n + '|ph'] ??= true, '')}<div class="stack g10">${hxAcc('g' + set.n + '|ph', 'Phrases', `${ph.length} phrases · tap to hear`, 'volume', `<ul class="cols2">${ph.map(v => `<li><button type="button" class="term" aria-pressed="false" data-say="${m9say(v.ar)}" style="flex-direction: column; align-items: stretch; gap: 6px">
@@ -337,7 +389,7 @@ function hxPreview(id){
     : `<p class="note">${m9i('eye', 16)}<span>Previewing never changes your progress.</span></p>
        <button type="button" class="btn primary block" data-go="start:${id}">${m9i('play', 18)}Start sheet</button>`;
   const pill = st === 'complete' ? '<span class="pill green">Complete</span>' : st === 'in_progress' ? '<span class="pill amber">In progress</span>' : `<span class="pill">${m9i('eye', 14)}Preview only</span>`;
-  m9Render(() => `${m9Head('Module 09', 'm9', `<div class="row g8">${pill}<span class="pill green">${m9code(L)}</span></div>`)}
+  m9HxPage = true; m9Render(() => `${m9Head('History sheets', 'hx', `<div class="row g8">${pill}<span class="pill green">${m9code(L)}</span></div>`)}
     <div class="stack g4"><h1 class="h1">${esc(L.title)}</h1><p class="xs">${esc(m9unitText(L))}</p></div>
     <div class="layout"><div class="stack g16">
       <section class="card pad stack g16" aria-label="About this sheet">
@@ -496,7 +548,7 @@ function m9Lesson(id, opts = {}){
   let scene = null; scenes.forEach(x => { if (v >= x.from) scene = x; });
   const tile = (key, name, lead, icon) => `<button type="button" class="atile${lead ? ' lead' : ''}" id="${key}" aria-pressed="false"><span class="atile-ic">${m9i(icon, 22)}</span>${name}</button>`;
   m9Render(`${opts.justFinished ? `<div data-raw="finish"></div>` : ''}
-    ${m9Head('Module 09', 'm9', `<span class="pill green">${m9code(L)}</span>`)}
+    ${m9HeadL(L, `<span class="pill green">${m9code(L)}</span>`)}
     <div class="stack g12">
       <div class="stack g2"><h1 class="h1">${esc(L.title)}</h1><span class="xs">${esc(m9unitText(L))}</span></div>
       <div class="stack g8" id="m9prog">
@@ -579,7 +631,7 @@ function m9End(id){
   if (status(id) === 'not_started') return m9Preview(id);
   if (!isDone(id) && !m9Pending(id)) return m9Lesson(id);
   const done = isDone(id), hasKey = !!localStorage.getItem('gemini_key'), hx = !!L.hx, modDone = hx ? hxSet(L).lessons.every(l => isDone(l.id)) : M9.lessons.every(l => isDone(l.id));
-  m9Render(`${m9Head('Module 09', 'm9', `<span class="pill green">${m9code(L)}</span>`)}
+  m9Render(`${m9HeadL(L, `<span class="pill green">${m9code(L)}</span>`)}
     <div class="stack g12">
       <div class="stack g4"><h1 class="h1">${hx ? 'Sheet finished' : 'Conversation finished'}</h1><span class="xs">${esc(L.title)} · ${esc(m9unitText(L))}</span></div>
       <div class="stack g8"><div class="row between base g12"><span class="b" style="font-size: 14px">Turn ${n} of ${n}</span><span class="xs" style="color: var(--gink)">${n} confirmed</span></div>
@@ -594,7 +646,7 @@ function m9End(id){
     </section>
     ${hx ? (L.tail.length ? `<section class="stack g10" aria-label="End of the sheet"><span class="eyebrow">End of the sheet</span>${hxTail(L)}</section>` : '') : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
     <div class="stack g10">
-      ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${hx ? (modDone ? 'All sheets in this set complete' : 'Sheet complete') : modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="m9">Module 09${m9i('right', 16)}</button></div>`
+      ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${hx ? (modDone ? 'All sheets in this set complete' : 'Sheet complete') : modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="${hx ? 'hx' : 'm9'}">${hx ? 'History sheets' : 'Module 09'}${m9i('right', 16)}</button></div>`
         : `<button type="button" class="btn primary lg block" id="m9complete">${m9i('check', 20)}${hx ? 'Complete sheet' : 'Complete lesson'}</button>`}
       <button type="button" class="btn ghost block" data-go="overview:${id}">${m9i('eye', 18)}${hx ? 'Review the sheet' : 'Review the conversation'}</button>
       ${done ? '' : `<p class="note">${m9i('info', 16)}<span>Tap Complete when <em>you</em> feel ready. It’s your own confirmation, not a pronunciation score.</span></p>`}
@@ -686,4 +738,4 @@ function m9Guide(section){
   if (section) setTimeout(() => jumpTo(section), 0);
 }
 
-var M9_VIEWS = M9 ? { m9: m9Overview, m9vocab: m9Vocab, m9lab: m9Lab, m9guide: m9Guide, m9end: m9End, m9hxg: hxGlossary } : null;
+var M9_VIEWS = M9 ? { m9: m9Overview, m9vocab: m9Vocab, m9lab: m9Lab, m9guide: m9Guide, m9end: m9End, m9hxg: hxGlossary, ...(HXL.length ? { hx: hxHome } : {}) } : null;
