@@ -17,8 +17,8 @@
      own font, then switches when these arrive. -->
 <link rel="preload" as="style" id="fontcss" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="m9.css?v=20261124e">
-<link rel="stylesheet" href="translator.css?v=20261124e">
+<link rel="stylesheet" href="m9.css?v=20261209a">
+<link rel="stylesheet" href="translator.css?v=20261209a">
 <style>
 /* Layout: one calm column; green marks the way forward, sand marks Arabic detail. */
 :root{
@@ -558,14 +558,16 @@ dialog.modal[open]::backdrop{animation:eaa-fade .24s ease-out}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- ?v= is the release stamp: change it (here and on m9.css) whenever any of these files change, so phones fetch the new copy instead of a saved one. -->
-<script src="curriculum.js?v=20261124e"></script>
+<script src="curriculum.js?v=20261209a"></script>
 <!-- Module 09 (Pediatrics): lesson data, then its pages. The app still runs as Modules 01-08 if these fail to load. -->
-<script src="module9.js?v=20261124e"></script>
-<script src="m9.js?v=20261124e"></script>
+<script src="module9.js?v=20261209a"></script>
+<!-- Pediatrics › History sheets: built from the sheet sources by pediatrics-history-sheets/build-hx.js; m9.js adds them to Module 09. -->
+<script src="pedhistory.js?v=20261209a"></script>
+<script src="m9.js?v=20261209a"></script>
 <!-- Conversation Translator (its own tab). The app runs as before if it fails to load. Its recordings are kept in their own
      storage (never the lesson progress) and are included in Settings > Daily backup and the backup file. -->
 <script>var TR_IN_APP = true;</script>
-<script src="translator.js?v=20261124e"></script>
+<script src="translator.js?v=20261209a"></script>
 <script>
 /* ---------- State ---------- */
 const KEY = 'egyptian_academy_v92';
@@ -578,7 +580,7 @@ const N_LESSONS = CURRICULUM.length, N_PHRASES = CURRICULUM.reduce((n, l) => n +
 // Module names, as given by the course author (not part of the curriculum file).
 const MODULE_NAMES = { 1: 'Greetings & Introductions', 2: 'Everyday Essentials', 3: 'Everyday Conversations', 4: 'Hospital Team Communication',
   5: 'Patient Interviews', 6: 'Examinations & Patient Care', 7: 'Clinical Communication', 8: 'Advanced Egyptian Conversations', 9: 'Pediatrics' };
-const label = id => id.replace('_', ' ');        // "M01_L01" -> "M01 L01"
+const label = id => byId[id]?.code || id.replace('_', ' ');   // "M01_L01" -> "M01 L01"; history sheets carry their own code ("HS01 L03")
 // iPhone or iPad (iPadOS reports itself as a Mac with a touch screen). Their Home Screen app keeps its own storage.
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installPrompt = null;                         // Chrome's install prompt, when it offers one
@@ -1472,7 +1474,7 @@ function progress(_, opts){
   const hasKey = !!localStorage.getItem('gemini_key');
   const ph = confirmedCount();
   const modRows = MODULES.map(m => {
-    const ls = CURRICULUM.filter(l => l.module === m), c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;
+    const ls = CURRICULUM.filter(l => l.module === m && !l.hx), c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;   // history sheets have their own line (m9SettingsBar)
     const mm = String(m).padStart(2, '0'), full = c === ls.length;
     return `<div class="mrow${full ? ' done' : ''}"><span class="mnum${full ? ' done' : c || p ? ' active' : ''}"${full ? ` aria-label="Module ${mm} complete"` : ''}>${full ? ic('check') : mm}</span>
       <div class="mrow-b"><div class="mrow-t"><span class="mrow-n">${esc(MODULE_NAMES[m])}</span>

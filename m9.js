@@ -6,6 +6,13 @@
    Class attributes in single quotes are left alone (they use the app's own styles, e.g. the tutor box). */
 var M9 = typeof MODULE9 !== 'undefined' ? MODULE9 : null;
 if (M9) CURRICULUM.push(...M9.lessons);
+// Pediatrics › History sheets (pedhistory.js, built by pediatrics-history-sheets/build-hx.js). One set per source document,
+// one lesson per sheet, one turn per line. IDs M09_HS<set>_L<sheet>: new IDs, so no saved progress is touched. They use the
+// same turn pages as the conversation lessons; the 36 lessons, 9 units and their counts stay exactly as they were.
+var HX = M9 && typeof PED_HISTORY !== 'undefined' ? PED_HISTORY : null;
+var HXL = HX ? HX.sets.flatMap(s => s.lessons) : [];
+if (HXL.length) CURRICULUM.push(...HXL);
+var hxSet = L => HX.sets.find(s => s.n === L.set);
 
 var M9I = {
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -39,13 +46,16 @@ var M9_ST = '<circle class="ring" cx="12" cy="12" r="9"/><path class="half" d="M
 
 /* ---------- State helpers ---------- */
 var m9pad = n => String(n).padStart(2, '0');
-var m9code = L => `M09 · L${m9pad(L.lesson)}`;
-var m9unitText = L => `Unit ${m9pad(L.unit)} · ${M9.units[L.unit - 1].title}`;
-var m9mine = (L, e) => e.who === L.learner;
+var m9code = L => L.hx ? L.code.replace(' ', ' · ') : `M09 · L${m9pad(L.lesson)}`;
+var m9unitText = L => L.hx ? `History sheets · ${hxSet(L).title}` : `Unit ${m9pad(L.unit)} · ${M9.units[L.unit - 1].title}`;
+// History sheets: every line is hers to say (questions, the sheet's guidance and handwritten notes) except the mother's expected answers.
+var m9mine = (L, e) => L.hx ? e.who !== 'Mother' : e.who === L.learner;
+var hxBand = e => e.who === 'Mother' ? 'You hear this' : e.who === 'Doctor' ? 'You say this' : 'On the sheet';
 // All turns confirmed but "Complete lesson" not tapped yet: the End of lesson page is waiting.
 var m9Pending = id => { const s = S.lessons[id]; return !!s && !isDone(id) && s.confirmed.length >= byId[id].ex.length; };
 // Her next pediatric lesson: one she has started, otherwise the first one not complete.
 function m9Next(){ return M9.lessons.find(l => status(l.id) === 'in_progress') || M9.lessons.find(l => !isDone(l.id)) || null; }
+function hxNext(){ return HXL.find(l => status(l.id) === 'in_progress') || HXL.find(l => !isDone(l.id)) || null; }
 var m9st = id => ({ complete: 'c', in_progress: 'p', not_started: 'n' }[status(id)]);
 function m9Track(n, idx, confirmed, scenesOf){
   let h = '';
@@ -54,7 +64,7 @@ function m9Track(n, idx, confirmed, scenesOf){
 }
 
 /* ---------- Shell: render, clicks, audio, first-open note ---------- */
-var m9Says = [], m9Open = null, m9LabOpen = {}, m9CaseOpen = {}, m9PatOpen = {}, m9SecOpen = {};
+var m9Says = [], m9Open = null, m9LabOpen = {}, m9CaseOpen = {}, m9PatOpen = {}, m9SecOpen = {}, m9HxOpen = {}, m9HxSecOpen = {};
 function m9Render(html, cls = '', style = ''){
   m9Says = [];
   $app.classList.add('wide');
@@ -74,7 +84,7 @@ function m9Click(e){
   if (acc){
     const card = acc.closest('.m9-accbox') || acc.closest('.m9-card'), open = card.classList.toggle('m9-open'), [kind, key] = acc.dataset.acc.split(':');
     acc.setAttribute('aria-expanded', open);
-    ({ unit: m9Open, lab: m9LabOpen, case: m9CaseOpen, pat: m9PatOpen, sec: m9SecOpen }[kind])[key] = open;
+    ({ unit: m9Open, lab: m9LabOpen, case: m9CaseOpen, pat: m9PatOpen, sec: m9SecOpen, hx: m9HxOpen, hxs: m9HxSecOpen }[kind])[key] = open;
   }
 }
 function m9Go(v, id){
@@ -109,19 +119,80 @@ function m9Sheet(root){
 function m9Head(backLabel, backGo, right){
   return `<div class="row between wrap g12"><button type="button" class="btn ghost sm back" data-go="${backGo}">${m9i('back', 16)}${backLabel}</button>${right}</div>`;
 }
+// A history sheet in full, as printed: one collapsible card per section (sub-headings, notes and every line inside, tap to
+// hear), then what ends the sheet. The section she is on (or the first one) starts open; "Expand all" opens every one.
+function hxGroups(L){
+  const g = [];
+  for (const e of L.ex){ if (e.scene || !g.length) g.push({ sec: e.sec || '', ex: [] }); g[g.length - 1].ex.push(e); }
+  return g;
+}
+// Inside a section: lines with no sub-heading are listed as they are; each sub-heading is its own smaller collapsible.
+function hxCount(es){ const a = es.filter(e => e.who === 'Doctor').length, m = es.filter(e => e.who === 'Mother').length, o = es.length - a - m;
+  return [`${es.length} ${es.length === 1 ? 'line' : 'lines'}`, a && `${a} to ask`, m && `${m} ${m === 1 ? 'answer' : 'answers'} to expect`, o && `${o} sheet ${o === 1 ? 'note' : 'notes'}`].filter(Boolean).join(' · '); }
+function hxLines(L, es){
+  let grp = null, h = '', run = [];
+  const flush = () => { if (run.length) h += `<ol class="divide hxlines">${m9Turns({ ...L, ex: run })}</ol>`; run = []; };
+  for (const e of es){
+    const head = [];
+    if ((e.grp || null) !== grp){ grp = e.grp || null; if (grp) head.push(`<span class="b sm hxgrp">${esc(grp)}</span>`); }
+    if (e.notes) head.push(...e.notes.map(t => `<p class="note">${m9i('info', 16)}<span>${esc(t)}</span></p>`));
+    if (head.length){ flush(); h += head.join(''); }
+    run.push(e);
+  }
+  flush();
+  return h;
+}
+function hxBody(L, es, key){
+  const segs = [];
+  for (const e of es){ const sub = e.sub || null; if (!segs.length || segs[segs.length - 1].sub !== sub) segs.push({ sub, ex: [] }); segs[segs.length - 1].ex.push(e); }
+  let h = '', subs = '';
+  const flushSubs = () => { if (subs) h += `<div class="divide pats hxsubs">${subs}</div>`; subs = ''; };
+  const bare = b => `<div class="hxbare stack g4" style="padding: 14px 4px"><span class="b">${esc(b.sub)}</span>${b.notes.length ? b.notes.map(t => `<p class="note">${m9i('info', 16)}<span>${esc(t)}</span></p>`).join('') : '<span class="xs">No questions under this heading on the sheet</span>'}</div>`;
+  segs.forEach((g, j) => {
+    if (g.ex[0].before) subs += g.ex[0].before.map(bare).join('');
+    if (!g.sub){ flushSubs(); h += hxLines(L, g.ex); return; }
+    const k = `${key}|${j}`, open = !!m9HxSecOpen[k];
+    subs += `<div class="accbox hxsub ${open ? 'open' : ''}"><h4 style="font: inherit"><button type="button" class="acc-head" aria-expanded="${open}" data-acc="hxs:${k}">
+      <span class="grow stack g2"><span class="b">${esc(g.sub)}</span><span class="xs">${hxCount(g.ex)}</span></span><span class="chev">${m9i('chevd', 18)}</span></button></h4>
+      <div class="acc"><div class="acc-in"><div class="acc-body stack g10">${hxLines(L, g.ex)}</div></div></div></div>`;
+  });
+  flushSubs();
+  return h;
+}
+function hxAcc(key, title, sub, icon, body){
+  const open = !!m9HxSecOpen[key];
+  return `<section class="card accbox sec hxsec ${open ? 'open' : ''}"><h3 style="font: inherit"><button type="button" class="acc-head" aria-expanded="${open}" data-acc="hxs:${key}">
+    <span class="tile sm">${m9i(icon, 16)}</span><span class="grow stack g2"><span class="ut">${esc(title)}</span><span class="xs">${sub}</span></span><span class="chev">${m9i('chevd', 18)}</span></button></h3>
+    <div class="acc"><div class="acc-in"><div class="acc-body stack g10">${body}</div></div></div></section>`;
+}
+function hxSheet(L){
+  const s = S.lessons[L.id], groups = hxGroups(L), cur = s && !isDone(L.id) ? s.idx : 1;
+  if (!groups.some((g, k) => m9HxSecOpen[`${L.id}|${k}`] !== undefined)){
+    const k = Math.max(groups.findIndex(g => g.ex.some(e => e.n === cur)), 0); m9HxSecOpen[`${L.id}|${k}`] = true;
+    const e = L.ex.find(x => x.n === cur), segs = []; for (const x of groups[k].ex){ const sub = x.sub || null; if (!segs.length || segs[segs.length - 1].sub !== sub) segs.push({ sub, ex: [] }); segs[segs.length - 1].ex.push(x); }
+    const j = segs.findIndex(g => g.ex.includes(e)); if (j >= 0 && segs[j].sub) m9HxSecOpen[`${L.id}|${k}|${j}`] = true; }
+  return groups.map((g, k) => { const subs = new Set(g.ex.map(e => e.sub).filter(Boolean)).size;
+    return hxAcc(`${L.id}|${k}`, g.sec || 'At the top of the sheet', hxCount(g.ex) + (subs ? ` · ${subs} parts` : ''), 'list', hxBody(L, g.ex, `${L.id}|${k}`)); }).join('') +
+    (L.tail.length ? hxAcc(`${L.id}|end`, 'End of the sheet', L.tail.map(t => t.title).filter(Boolean).map(esc).join(' · ') || 'Notes', 'info', hxTail(L)) : '');
+}
+function hxTail(L){
+  return L.tail.map(t => `<div class="inset stack g6">${t.title ? `<span class="b">${esc(t.title)}</span>` : ''}${t.notes.map(n => `<p class="sm" style="color: var(--ink)">${esc(n)}</p>`).join('')}</div>`).join('');
+}
 function m9Turns(L){
   return L.ex.map(e => { const you = m9mine(L, e);
-    return `<li><button type="button" class="turn ${you ? 'you' : 'other'}" aria-pressed="false" data-say="${m9say(e.ar)}"><span class="turn-n">${e.n}</span><span class="who ${you ? 'you' : 'other'}">${esc(e.who)}${you ? ' · you say' : ''}</span><span class="spk" aria-hidden="true">${m9i('volume', 18)}</span><span class="ar ar-md" lang="ar" dir="rtl">${esc(e.ar)}</span><span class="tl">${esc(e.lat)}</span><span class="en">${esc(e.en)}</span></button></li>`; }).join('');
+    return `<li><button type="button" class="turn ${you ? 'you' : 'other'}" aria-pressed="false" data-say="${m9say(e.ar)}"><span class="turn-n">${e.n}</span><span class="who ${you ? 'you' : 'other'}">${esc(e.who)}${you && (!L.hx || e.who === 'Doctor') ? ' · you say' : ''}</span><span class="spk" aria-hidden="true">${m9i('volume', 18)}</span><span class="ar ar-md" lang="ar" dir="rtl">${esc(e.ar)}</span><span class="tl">${esc(e.lat)}</span><span class="en">${esc(e.en)}</span></button></li>`; }).join('');
 }
 
 /* ---------- Home, Settings and Search hooks (used by index.html; plain classes, no prefixing) ---------- */
-function m9HomeCard(){
-  const L = m9Next(); if (!L || primary() === L) return '';
+// "Next in Pediatrics", then (straight under it) "Next in Pediatrics · History sheets"
+function m9HomeCard(){ return m9PedsCard(m9Next(), 'm9peds', 'Next in Pediatrics', 'Pediatrics lesson') + (HXL.length ? m9PedsCard(hxNext(), 'hxpeds', 'Pediatrics · History sheets', 'History sheet') : ''); }
+function m9PedsCard(L, id, kicker, what){
+  if (!L || primary() === L) return '';
   const s = S.lessons[L.id], n = L.ex.length, idx = s ? s.idx : 1, conf = s ? s.confirmed : [], pend = m9Pending(L.id);
   const meta = pend ? 'All turns confirmed' : s ? `Turn ${idx} of ${n}` : `${n} turns`;
-  return `<button type="button" class="m9-peds" id="m9peds" onclick="show('lesson','${L.id}')" aria-label="${s ? 'Resume' : 'Open'} Pediatrics lesson ${label(L.id)}, ${esc(L.title)}, ${meta}">
+  return `<button type="button" class="m9-peds" id="${id}" onclick="show('lesson','${L.id}')" aria-label="${s ? 'Resume' : 'Open'} ${what} ${label(L.id)}, ${esc(L.title)}, ${meta}">
     <span class="m9-peds-ic">${ic('steth')}</span>
-    <span class="m9-peds-b"><span><span class="m9-peds-k">Next in Pediatrics</span><span class="m9-peds-t">${esc(L.title)}</span><span class="m9-peds-m">${m9code(L)} · ${meta}</span></span>
+    <span class="m9-peds-b"><span><span class="m9-peds-k">${kicker}</span><span class="m9-peds-t">${esc(L.title)}</span><span class="m9-peds-m">${m9code(L)} · ${meta}</span></span>
       <span class="m9-ptrack" aria-hidden="true">${m9Track(n, pend ? 0 : idx, conf)}</span></span>
     <span class="m9-peds-go">${ic('playCircle')}</span></button>`;
 }
@@ -130,7 +201,7 @@ function m9HomeRow(){
   const dots = M9.units.map(u => { const us = u.lessons.map(status); return `<span class="dot ${us.every(x => x === 'complete') ? 'c' : us.some(x => x !== 'not_started') ? 'p' : ''}"></span>`; }).join('');
   return `<button type="button" class="mod m9-modrow${c || p ? ' active' : ''}${full ? ' done' : ''}" id="m9row" onclick="show('m9')"><span class="mod-num"${full ? ' aria-label="Module 09 complete"' : ''}>${full ? ic('check') : '09'}</span>
     <span class="grow"><span class="mod-h">Module 09${full ? `<span class="mod-done">${ic('checkCircle', 'sm')}Module complete</span>` : ''}</span><span class="mod-name">${esc(MODULE_NAMES[9])}</span>
-      <span class="mod-count">${full ? `All ${ls.length} lessons complete` : `${c}/${ls.length} complete${p ? ` · ${p} in progress` : ''} · ${M9.units.length} units`}</span></span>
+      <span class="mod-count">${full ? `All ${ls.length} lessons complete` : `${c}/${ls.length} complete${p ? ` · ${p} in progress` : ''} · ${M9.units.length} units`}${HXL.length ? ` · ${HXL.filter(l => isDone(l.id)).length}/${HXL.length} history sheets` : ''}</span></span>
     <span class="dots" aria-hidden="true">${dots}</span><span class="chev-box">${ic('right')}</span></button>`;
 }
 // Settings: one segment per unit, filled as its 4 lessons are completed; amber shows a lesson in progress.
@@ -138,7 +209,8 @@ function m9SettingsBar(c, p){
   return `<div class="m9-sbar" role="img" aria-label="${c} of ${M9.lessons.length} lessons complete${p ? `, ${p} in progress` : ''}">` + M9.units.map(u => {
     const uc = u.lessons.filter(isDone).length, up = u.lessons.filter(id => status(id) === 'in_progress').length;
     return `<span><i class="p" style="width:${(uc + up) * 100 / u.lessons.length}%"></i><i style="width:${uc * 100 / u.lessons.length}%"></i></span>`; }).join('') +
-    `</div><span class="m9-sbar-n">${M9.units.length} units · one segment per unit, filled as its ${M9.units[0].lessons.length} lessons are completed</span>`;
+    `</div><span class="m9-sbar-n">${M9.units.length} units · one segment per unit, filled as its ${M9.units[0].lessons.length} lessons are completed</span>` +
+    (HXL.length ? `<span class="m9-sbar-n" id="hxsbar">History sheets: ${HXL.filter(l => isDone(l.id)).length} of ${HXL.length} complete${HXL.some(l => status(l.id) === 'in_progress') ? ` · ${HXL.filter(l => status(l.id) === 'in_progress').length} in progress` : ''}</span>` : '');
 }
 // Search: vocabulary terms are their own result type and open the unit's vocabulary page.
 function m9SearchVocab(t, norm){
@@ -213,12 +285,92 @@ function m9Overview(){
         <button type="button" class="lrow" data-go="m9guide"><span class="tile sm">${m9i('book', 16)}</span><span class="grow stack"><span class="lt">Module guide</span><span class="xs">Register and gender · patterns · practice cases · checklist</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>
         <button type="button" class="lrow" data-go="m9guide:safety"><span class="tile sm amber">${m9i('shield', 16)}</span><span class="grow stack"><span class="lt">Safety and scope</span><span class="xs">Language practice, not a clinical protocol</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>
       </div></div>
-      <section class="stack g12" aria-labelledby="units-h">
-        <div class="row between base"><h2 class="h2" id="units-h">Units</h2><span class="xs">${unitsDone} of ${M9.units.length} units complete</span></div>${units}</section></div>`);
+      <div class="stack" style="gap: 28px"><section class="stack g12" aria-labelledby="units-h">
+        <div class="row between base"><h2 class="h2" id="units-h">Units</h2><span class="xs">${unitsDone} of ${M9.units.length} units complete</span></div>${units}</section>${hxSection()}</div></div>`);
+}
+
+/* ---------- History sheets: one card per set (source document), one row per sheet ---------- */
+function hxSection(){
+  if (!HX) return '';
+  const all = HXL.filter(l => isDone(l.id)).length;
+  const sets = HX.sets.map(set => {
+    const ls = set.lessons, c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;
+    const open = m9HxOpen[set.n] ?? p > 0;   // closed until she is working in this set
+    return `<div class="card ${open ? 'open' : ''}" id="hxset${set.n}">
+      <h3 style="font: inherit"><button type="button" class="acc-head" aria-expanded="${open}" data-acc="hx:${set.n}">
+        <span class="mnum ${c === ls.length ? 'done' : c || p ? 'active' : ''}" style="font-size: 11px">${set.code}</span>
+        <span class="grow stack g2"><span class="eyebrow">Set ${m9pad(set.n)}</span><span class="ut">${esc(set.title)}</span><span class="xs">${c} of ${ls.length} sheets complete${p ? ` · ${p} in progress` : ''}</span></span>
+        <span class="chev">${m9i('chevd', 18)}</span></button></h3>
+      <div class="acc"><div class="acc-in"><div class="acc-body stack g2">
+        <p class="xs" style="padding: 4px 10px 8px">The history questions from “${esc(set.source)}”, sheet by sheet, in the order they are printed.</p>` +
+        ls.map(l => { const x = m9st(l.id), s = S.lessons[l.id], n = l.ex.length;
+          const st = x === 'c' ? 'Complete' : x === 'p' ? (m9Pending(l.id) ? 'In progress · all turns confirmed' : `In progress · turn ${s.idx} of ${n}`) : `${n} turns`;
+          return `<button type="button" class="lrow hxrow" data-go="overview:${l.id}"><svg class="st ${x}" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${M9_ST}</svg><span class="grow stack"><span class="xs">L${m9pad(l.lesson)} · <span class="${x === 'c' ? 'tc' : x === 'p' ? 'tp' : ''}">${st}</span></span><span class="lt">${esc(l.title)}</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>`; }).join('') +
+        (set.glossary.length ? `<button type="button" class="lrow hxrow" data-go="m9hxg:${set.n}"><span class="tile sm gray" style="width: 20px; height: 20px; background: none">${m9i('book', 18)}</span><span class="grow stack"><span class="xs">${set.glossary.length} entries</span><span class="lt">Glossary</span></span><span class="chevr">${m9i('chevr', 18)}</span></button>` : '') +
+      `</div></div></div></div>`; }).join('');
+  return `<section class="stack g12" aria-labelledby="hx-h" id="hxsec">
+    <div class="row between base"><h2 class="h2" id="hx-h">History sheets</h2><span class="xs">${all} of ${HXL.length} sheets complete</span></div>
+    <p class="sm">History taking, sheet by sheet: the questions you ask the mother, the answers to expect, and the notes printed on each sheet.</p>${sets}</section>`;
+}
+// The glossary printed with a set: Arabic phrases (tap to hear) and abbreviations
+function hxGlossary(n){
+  const set = HX.sets.find(s => s.n === +n) || HX.sets[0], ph = set.glossary.filter(g => g.ar), ab = set.glossary.filter(g => g.abbr);
+  m9Render(() => `${m9Head('Module 09', 'm9', `<span class="pill green">${set.code}</span>`)}
+    <div class="stack g4"><h1 class="h1">Glossary</h1><p class="xs">History sheets · ${esc(set.title)} · ${set.glossary.length} entries</p></div>
+    <p class="note">${m9i('volume', 16)}<span>Phrases and abbreviations that recur across the sheets. Tap a phrase to hear it.</span></p>
+    ${(m9HxSecOpen['g' + set.n + '|ph'] ??= true, '')}<div class="stack g10">${hxAcc('g' + set.n + '|ph', 'Phrases', `${ph.length} phrases · tap to hear`, 'volume', `<ul class="cols2">${ph.map(v => `<li><button type="button" class="term" aria-pressed="false" data-say="${m9say(v.ar)}" style="flex-direction: column; align-items: stretch; gap: 6px">
+      <span class="row g12" style="justify-content: space-between"><span class="ar ar-md" lang="ar" dir="rtl" style="flex: 1 1 auto; text-align: right">${esc(v.ar)}</span><span class="spk" aria-hidden="true">${m9i('volume', 18)}</span></span>
+      <span class="tl">${esc(v.lat)}</span><span class="en">${esc(v.en)}</span></button></li>`).join('')}</ul>`)}
+    ${hxAcc('g' + set.n + '|ab', 'Abbreviations', `${ab.length} abbreviations`, 'book', `<div class="divide">${ab.map(v => `<div class="row g12" style="padding: 10px 4px"><span class="b" style="min-width: 96px">${esc(v.abbr)}</span><span class="sm" style="color: var(--ink)">${esc(v.en)}</span></div>`).join('')}</div>`)}</div>`);
 }
 
 /* ---------- Lesson preview (the whole conversation; never changes progress) ---------- */
+function hxPreview(id){
+  const L = byId[id], st = status(id), s = S.lessons[id], n = L.ex.length, set = hxSet(L), pend = m9Pending(id);
+  const count = w => L.ex.filter(e => e.who === w).length, ask = count('Doctor'), ans = count('Mother'), other = n - ask - ans;
+  const cta = st === 'complete'
+    ? `<div class="row g12"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">Sheet complete</span><span class="xs">Confirmed by you · tap a line to hear it again</span></div></div>
+       <div data-raw="restart"></div>`
+    : st === 'in_progress'
+    ? `<p class="note">${m9i('info', 16)}<span>${pend ? 'You have confirmed every line. Finish the sheet when you are ready.' : `You are on line ${s.idx} of ${n}, with ${s.confirmed.length} confirmed.`}</span></p>
+       <button type="button" class="btn primary block" data-go="lesson:${id}">${m9i('play', 18)}${pend ? 'Finish sheet' : 'Resume sheet'}</button>`
+    : `<p class="note">${m9i('eye', 16)}<span>Previewing never changes your progress.</span></p>
+       <button type="button" class="btn primary block" data-go="start:${id}">${m9i('play', 18)}Start sheet</button>`;
+  const pill = st === 'complete' ? '<span class="pill green">Complete</span>' : st === 'in_progress' ? '<span class="pill amber">In progress</span>' : `<span class="pill">${m9i('eye', 14)}Preview only</span>`;
+  m9Render(() => `${m9Head('Module 09', 'm9', `<div class="row g8">${pill}<span class="pill green">${m9code(L)}</span></div>`)}
+    <div class="stack g4"><h1 class="h1">${esc(L.title)}</h1><p class="xs">${esc(m9unitText(L))}</p></div>
+    <div class="layout"><div class="stack g16">
+      <section class="card pad stack g16" aria-label="About this sheet">
+        <div class="stack g8"><span class="eyebrow">Lines</span>
+          <div class="row wrap g6"><span class="who you">${m9i('mic', 14)}Doctor · ${ask} to ask</span>${ans ? `<span class="who other">Mother · ${ans} expected ${ans === 1 ? 'answer' : 'answers'}</span>` : ''}${other ? `<span class="who you">${other} sheet ${other === 1 ? 'note' : 'notes'}</span>` : ''}</div></div>
+        <div class="stack g4"><span class="eyebrow">From</span><p style="font-size: 15px; line-height: 1.5">${esc(set.source)}, sheet ${L.lesson} of ${set.lessons.length} (pages ${esc(L.pages)})</p></div>
+      </section>
+      <section class="card pad stack g12" aria-label="Start">${cta}</section></div>
+      <section class="stack g12" aria-labelledby="tr-h">
+        <div class="row between base wrap g8"><div class="stack g2"><h2 class="h2" id="tr-h">The sheet</h2><span class="xs">${n} lines · ${hxGroups(L).length + (L.tail.length ? 1 : 0)} sections</span></div>
+          <button type="button" class="btn ghost sm" id="hxAll"></button></div>
+        <p class="sm">Every line in the sheet's order, section by section. Green lines are yours to say; blue lines are the mother's answers to expect. Tap a section to open it, and a line to hear it.</p>
+        <div class="stack g10" id="hxSecs">${hxSheet(L)}</div>
+        ${st === 'not_started' ? `<button type="button" class="btn primary block" data-go="start:${id}">${m9i('play', 18)}Start sheet</button>` : ''}
+      </section></div>`);
+  const rr = $app.querySelector('[data-raw="restart"]');
+  if (rr){ rr.outerHTML = `<p class="restart-why">${restartInfo(id, 'turn')}</p>${restartBtn()}`; wireRestart(id, 'turn'); }
+  hxWireAll();
+}
+// "Expand all" / "Collapse all" for the section cards of a sheet
+function hxWireAll(){
+  const b = document.getElementById('hxAll'), box = document.getElementById('hxSecs'); if (!b || !box) return;
+  const secs = () => [...box.querySelectorAll('.m9-hxsec, .m9-hxsub')];
+  const label = () => { const all = secs().every(x => x.classList.contains('m9-open'));
+    b.innerHTML = ic(all ? 'collapse' : 'expand', 'sm') + `<span>${all ? 'Collapse all' : 'Expand all'}</span>`; b.setAttribute('aria-label', all ? 'Collapse all sections' : 'Expand all sections'); };
+  b.onclick = () => { const open = !secs().every(x => x.classList.contains('m9-open'));
+    secs().forEach(x => { const h = x.querySelector('[data-acc]'); x.classList.toggle('m9-open', open); h.setAttribute('aria-expanded', open); m9HxSecOpen[h.dataset.acc.slice(4)] = open; });
+    label(); };
+  box.addEventListener('click', e => { if (e.target.closest('[data-acc]')) setTimeout(label); });
+  label();
+}
 function m9Preview(id){
+  if (byId[id].hx) return hxPreview(id);
   const L = byId[id], st = status(id), s = S.lessons[id], n = L.ex.length, mine = L.ex.filter(e => m9mine(L, e)).length;
   const others = L.speakers.split(',').map(x => x.trim()).filter(x => x.toLowerCase() !== L.learner.toLowerCase());
   const pend = m9Pending(id);
@@ -290,6 +442,41 @@ ${m9Script(L)}
 Now run this role-play with her: ${L.roleplay}
 You play the other people (${L.speakers}) in Egyptian Arabic, giving varied and sometimes incomplete answers; she replies as the doctor. Start by setting the scene in one English sentence, then speak your first line in Arabic. If she is stuck, offer a line from the lesson. Keep each turn short and let her speak. Never tell her the lesson is complete; she confirms that herself in the app.`;
 }
+// History sheets: where the line sits on the sheet (section › sub-heading › group) and the notes printed with it
+function hxCtx(e){
+  const path = [e.sec, e.sub, e.grp].filter(Boolean);
+  return (e.before ? e.before.map(b => `<p class="note" style="justify-content: center; text-align: left">${m9i('info', 16)}<span>Before this, the sheet has the heading “${esc(b.sub)}”${b.notes.length ? ': ' + b.notes.map(esc).join(' · ') : ' with no questions under it'}</span></p>`).join('') : '') +
+    (path.length ? `<p class="xs" style="text-align: center">${path.map(esc).join(' › ')}</p>` : '') +
+    (e.notes ? e.notes.map(t => `<p class="note" style="justify-content: center; text-align: left">${m9i('info', 16)}<span>${esc(t)}</span></p>`).join('') : '');
+}
+function hxScript(L){
+  let sec = null;
+  return L.ex.map(e => { const h = (e.sec && e.sec !== sec ? `[${e.sec}]\n` : '') + (e.before ? e.before.map(b => `(${b.sub}${b.notes.length ? ': ' + b.notes.join(' · ') : ''})\n`).join('') : ''); sec = e.sec || sec;
+    return `${h}${e.n}. ${e.who}${e.sub ? ` (${e.sub})` : ''}: ${e.ar} | ${e.lat} | ${e.en}`; }).join('\n');
+}
+var HX_ABOUT = 'This lesson is a history-taking sheet: the questions a pediatric doctor asks a child\'s mother, in order, with the answers to expect and the notes printed on the sheet.';
+function hxTurnPrompt(L, ex){
+  const what = ex.who === 'Mother' ? 'This is an answer the doctor can expect from the mother. Say it slowly as the mother would, and check that she understands it.'
+    : ex.who === 'Doctor' ? 'This is a question the learner asks the mother. Greet briefly, say the line slowly, and invite her to repeat it.'
+    : 'This is guidance or a handwritten note printed on the sheet. Say the Arabic slowly, explain what it means for taking the history, and invite her to repeat it.';
+  return `${M9_TUTOR_BASE}
+
+Current lesson: ${label(L.id)} — ${L.title}. ${HX_ABOUT} The learner is the doctor.
+The sheet (use these EXACT lines; do not invent other sheet lines):
+${hxScript(L)}
+
+Focus now on line ${ex.n}${ex.sec ? ` (section: ${ex.sec})` : ''}, ${ex.who}: ${ex.ar} (${ex.lat}) — ${ex.en.startsWith('"') ? ex.en : `"${ex.en}"`}
+${what} Then help her practise: answer questions about meaning or pronunciation, give short gentle tips, and if she wants, play the mother so she can ask this part of the sheet.
+Keep each turn short (one to three sentences) and then let the learner speak. Never tell the learner the line or lesson is complete; she taps "Complete" in the app herself when she feels ready.`;
+}
+function hxRolePrompt(L){
+  return `${M9_TUTOR_BASE}
+
+The learner has just finished ${label(L.id)} — ${L.title}. ${HX_ABOUT} This was the sheet:
+${hxScript(L)}
+
+Now let her take this history from you. You play the child's mother in Egyptian Arabic; she is the doctor and asks the sheet's questions in order. Answer each question briefly and naturally, sometimes incompletely, so she has to follow up. Start by setting the scene in one English sentence, then greet her as the mother. If she is stuck, remind her of the next question from the sheet. Keep each turn short and let her speak. Never tell her the lesson is complete; she confirms that herself in the app.`;
+}
 function m9CasePrompt(c){
   return `${M9_TUTOR_BASE}
 
@@ -322,9 +509,10 @@ function m9Lesson(id, opts = {}){
         ${scene && scene.from === v ? `<div class="inset row g12"><span class="tile sm gray">${m9i('list', 16)}</span><div class="stack"><span class="eyebrow">New scene</span><span class="b">${esc(scene.title)}</span><span class="xs">${esc(scene.setting)}</span></div></div>` : ''}
         ${prev ? `<div class="prev"><span class="xs none">Before</span><span class="who none ${m9mine(L, prev) ? 'you' : 'other'}">${esc(prev.who)}</span><span class="ar" lang="ar" dir="rtl">${esc(prev.ar)}</span></div>` : ''}
         <section class="card turncard grow ${you ? 'you' : 'other'}" aria-label="${you ? 'You say this' : 'You hear this'}">
-          <div class="band">${m9i(you ? 'mic' : 'ear', 18)}<span>${you ? 'You say this' : 'You hear this'}</span><span class="name">${esc(ex.who)}</span></div>
+          <div class="band">${m9i(you ? 'mic' : 'ear', 18)}<span>${L.hx ? hxBand(ex) : you ? 'You say this' : 'You hear this'}</span><span class="name">${esc(ex.who)}</span></div>
           <div class="turn-body stack g8 grow" style="justify-content: center">
             <div data-raw="nav"></div>
+            ${L.hx ? hxCtx(ex) : ''}
             <p class="ar ${len <= 22 ? 'ar-xl' : len <= 54 ? 'ar-lg' : 'ar-long'}" lang="ar" dir="rtl">${esc(ex.ar)}</p>
             <p class="tl" style="font-size: 18px">${esc(ex.lat)}</p><p class="en" style="font-size: 16px">${esc(ex.en)}</p></div>
           <div style="width: 100%; display: flex; justify-content: center; padding: 16px clamp(16px, 4cqw, 36px) clamp(20px, 4cqw, 32px)">
@@ -366,7 +554,7 @@ function m9Lesson(id, opts = {}){
   tiles.play.onclick = () => { light('play'); speak(ex.ar, 0.85, audioMsg); };
   tiles.slow.onclick = () => { light('slow'); speak(ex.ar, 0.55, audioMsg); };
   tiles.mic.onclick = () => { light('mic'); listen(heard, () => { if (lit === 'mic') light(null); }); };
-  m9WireTutor(L, ex, m9TurnPrompt(L, ex));
+  m9WireTutor(L, ex, L.hx ? hxTurnPrompt(L, ex) : m9TurnPrompt(L, ex));
   if (done){ document.getElementById('toCur').onclick = () => show('lesson', id); return; }
   if (block){ document.getElementById('toOpen').onclick = () => stepPhrase(id, block.first); return; }
   document.getElementById('ok').onclick = e => { e.currentTarget.disabled = true; m9Confirm(id, v); };
@@ -390,28 +578,28 @@ function m9End(id){
   const L = byId[id], n = L.ex.length;
   if (status(id) === 'not_started') return m9Preview(id);
   if (!isDone(id) && !m9Pending(id)) return m9Lesson(id);
-  const done = isDone(id), hasKey = !!localStorage.getItem('gemini_key'), modDone = M9.lessons.every(l => isDone(l.id));
+  const done = isDone(id), hasKey = !!localStorage.getItem('gemini_key'), hx = !!L.hx, modDone = hx ? hxSet(L).lessons.every(l => isDone(l.id)) : M9.lessons.every(l => isDone(l.id));
   m9Render(`${m9Head('Module 09', 'm9', `<span class="pill green">${m9code(L)}</span>`)}
     <div class="stack g12">
-      <div class="stack g4"><h1 class="h1">Conversation finished</h1><span class="xs">${esc(L.title)} · ${esc(m9unitText(L))}</span></div>
+      <div class="stack g4"><h1 class="h1">${hx ? 'Sheet finished' : 'Conversation finished'}</h1><span class="xs">${esc(L.title)} · ${esc(m9unitText(L))}</span></div>
       <div class="stack g8"><div class="row between base g12"><span class="b" style="font-size: 14px">Turn ${n} of ${n}</span><span class="xs" style="color: var(--gink)">${n} confirmed</span></div>
         <div class="track" role="img" aria-label="All ${n} turns confirmed">${'<span class="done"></span>'.repeat(n)}</div></div></div>
     <section class="card pad stack g16" aria-labelledby="rp-h">
       <div class="row top g12"><span class="tile">${m9i('users', 22)}</span>
-        <div class="grow stack g6"><h2 class="h3" id="rp-h">Independent role-play</h2><p style="font-size: 16px; line-height: 1.55">${esc(L.roleplay)}</p></div></div>
-      ${hasKey ? `<div class="stack g10"><button type="button" class='btn pale block' id="tutorStart" data-label="Practise this role-play with your tutor" aria-pressed="false"></button>${M9_TUTORBOX}
+        <div class="grow stack g6"><h2 class="h3" id="rp-h">${hx ? 'Take the whole history' : 'Independent role-play'}</h2><p style="font-size: 16px; line-height: 1.55">${hx ? 'Ask the questions of this sheet in order, out loud, as if the mother were in front of you. With the tutor, the tutor plays the mother and answers.' : esc(L.roleplay)}</p></div></div>
+      ${hasKey ? `<div class="stack g10"><button type="button" class='btn pale block' id="tutorStart" data-label="${hx ? 'Take this history with your tutor' : 'Practise this role-play with your tutor'}" aria-pressed="false"></button>${M9_TUTORBOX}
           <p class="note">${m9i('info', 16)}<span>The tutor is optional. You can also practise aloud on your own or with a partner.</span></p></div>`
         : `<div class="inset stack g10"><div class="row top g12"><span class="tile sm gray">${m9i('headset', 16)}</span><div class="grow stack g2"><span class="b">Tutor not set up</span><span class="sm">Practise aloud on your own or with a partner. To use the voice tutor, add your own key in Settings.</span></div></div>
           <button type="button" class="btn ghost sm" data-go="settings" style="align-self: flex-start">Open Settings</button></div>`}
     </section>
-    <div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>
+    ${hx ? (L.tail.length ? `<section class="stack g10" aria-label="End of the sheet"><span class="eyebrow">End of the sheet</span>${hxTail(L)}</section>` : '') : `<div class="caution">${m9i('alert', 20)}<div class="stack g2"><span class="eyebrow" style="color: inherit">Clinical language caution</span><p>${esc(L.caution)}</p></div></div>`}
     <div class="stack g10">
-      ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="m9">Module 09${m9i('right', 16)}</button></div>`
-        : `<button type="button" class="btn primary lg block" id="m9complete">${m9i('check', 20)}Complete lesson</button>`}
-      <button type="button" class="btn ghost block" data-go="overview:${id}">${m9i('eye', 18)}Review the conversation</button>
+      ${done ? `<div class="card pad row g12" style="border-color: var(--pri)"><span class="tile" style="background: var(--pri); color: var(--on-pri)">${m9i('check', 22)}</span><div class="grow stack"><span class="b">${hx ? (modDone ? 'All sheets in this set complete' : 'Sheet complete') : modDone ? 'Module 09 complete' : 'Lesson complete'}</span><span class="xs">Confirmed by you</span></div><button type="button" class="btn soft sm go" data-go="m9">Module 09${m9i('right', 16)}</button></div>`
+        : `<button type="button" class="btn primary lg block" id="m9complete">${m9i('check', 20)}${hx ? 'Complete sheet' : 'Complete lesson'}</button>`}
+      <button type="button" class="btn ghost block" data-go="overview:${id}">${m9i('eye', 18)}${hx ? 'Review the sheet' : 'Review the conversation'}</button>
       ${done ? '' : `<p class="note">${m9i('info', 16)}<span>Tap Complete when <em>you</em> feel ready. It’s your own confirmation, not a pronunciation score.</span></p>`}
     </div>`, 'narrow');
-  if (hasKey) m9WireTutor(L, L.ex[0], m9RolePrompt(L));
+  if (hasKey) m9WireTutor(L, L.ex[0], hx ? hxRolePrompt(L) : m9RolePrompt(L));
   const c = document.getElementById('m9complete');
   if (c) c.onclick = () => { c.disabled = true; if (!isDone(id)){ S.completed.push(id); save(); } show('m9end', id); };
 }
@@ -498,4 +686,4 @@ function m9Guide(section){
   if (section) setTimeout(() => jumpTo(section), 0);
 }
 
-var M9_VIEWS = M9 ? { m9: m9Overview, m9vocab: m9Vocab, m9lab: m9Lab, m9guide: m9Guide, m9end: m9End } : null;
+var M9_VIEWS = M9 ? { m9: m9Overview, m9vocab: m9Vocab, m9lab: m9Lab, m9guide: m9Guide, m9end: m9End, m9hxg: hxGlossary } : null;
