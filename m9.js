@@ -45,7 +45,7 @@ var M9I = {
 // The app's own icon (index.html ICONS) wherever it has one, so the same thing looks the same on every page.
 // M9I keeps the drawings the app doesn't have (users, shield, ear, list), and stands in if the app's set isn't there.
 var M9_APP_IC = { back: 'left', right: 'right', chevr: 'chevr', chevl: 'chevl', chevd: 'chev', check: 'check', play: 'playCircle', eye: 'eye', info: 'info', alert: 'alert',
-  headset: 'headset', chat: 'chat', book: 'book', volume: 'volume', slow: 'slow', mic: 'mic', retry: 'retry', steth: 'steth', ext: 'external' };
+  headset: 'headset', chat: 'chat', book: 'book', volume: 'volume', slow: 'slow', mic: 'mic', words: 'words', retry: 'retry', steth: 'steth', ext: 'external' };
 function m9i(name, size = 18){ const app = typeof ICONS !== 'undefined' && ICONS[M9_APP_IC[name]];
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${app || M9I[name]}</svg>`; }
 function m9px(html){ return html.replace(/class="([^"]*)"/g, (m, c) => 'class="' + c.split(/\s+/).filter(Boolean).map(x => 'm9-' + x).join(' ') + '"'); }
@@ -615,7 +615,7 @@ function m9Lesson(id, opts = {}){
   const block = finishBlock(L, s, v, W);                        // last turn, but others are still open
   const scenes = L.ex.filter(e => e.scene).map(e => ({ from: e.n, ...e.scene }));
   let scene = null; scenes.forEach(x => { if (v >= x.from) scene = x; });
-  const tile = (key, name, lead, icon) => `<button type="button" class="atile${lead ? ' lead' : ''}" id="${key}" aria-pressed="false"><span class="atile-ic">${m9i(icon, 22)}</span>${name}</button>`;
+  const tile = (key, name, lead, icon) => `<button type="button" class="atile${lead ? ' lead' : ''}" id="${key}" aria-pressed="false"><span class="atile-ic">${m9i(icon, 22)}</span><span class="tile-t">${name}</span></button>`;
   m9Render(`${opts.justFinished ? `<div data-raw="finish"></div>` : ''}
     ${m9HeadL(L, `<span class="pill green">${m9code(L)}</span>`)}
     <div class="stack g12">
@@ -634,10 +634,10 @@ function m9Lesson(id, opts = {}){
           <div class="turn-body stack g8 grow" style="justify-content: center">
             <div data-raw="nav"></div>
             ${L.hx ? hxCtx(ex, false) : ''}
-            <p class="ar ${len <= 22 ? 'ar-xl' : len <= 54 ? 'ar-lg' : 'ar-long'}" lang="ar" dir="rtl">${esc(ex.ar)}</p>
+            <p class="ar ${len <= 22 ? 'ar-xl' : len <= 54 ? 'ar-lg' : 'ar-long'}" lang="ar" dir="rtl" id="phAr">${arWords(ex.ar)}</p>
             <p class="tl" style="font-size: 18px">${esc(ex.lat)}</p><p class="en" style="font-size: 16px">${esc(ex.en)}</p></div>
           <div style="width: 100%; display: flex; justify-content: center; padding: 16px clamp(16px, 4cqw, 36px) clamp(20px, 4cqw, 32px)">
-            <div class="tiles" role="group" aria-label="Audio practice">${tile('play', 'Listen', !you, 'volume')}${tile('slow', 'Slowly', false, 'slow')}${tile('mic', 'Say it', you, 'mic')}</div></div>
+            <div class="tiles" role="group" aria-label="Audio practice">${tile('play', 'Listen', true, 'volume')}${tile('slow', 'Slowly', false, 'slow')}${tile('words', 'Word by word', false, 'words')}</div></div>
           <div class="heard" id="heard"></div>
         </section></div>
       <div class="stack g16">
@@ -667,14 +667,14 @@ function m9Lesson(id, opts = {}){
   wireLessonNav(id, W);
   document.getElementById('m9prog').classList.add('lprog');          // the app scrolls here when moving to the next turn on a phone
   const heard = document.getElementById('heard');
-  const tiles = { play: document.getElementById('play'), slow: document.getElementById('slow'), mic: document.getElementById('mic') };
+  const tiles = { play: document.getElementById('play'), slow: document.getElementById('slow'), words: document.getElementById('words') };
   let lit = null, litTimer = 0;
   const light = k => { Object.entries(tiles).forEach(([key, b]) => { b.classList.toggle('m9-on', key === k); b.setAttribute('aria-pressed', key === k); });
-    lit = k; clearTimeout(litTimer); if (k) litTimer = setTimeout(() => light(null), 20000); };
+    lit = k; clearTimeout(litTimer); if (k && k !== 'words') litTimer = setTimeout(() => light(null), 20000); };
   const audioMsg = t => { heard.innerHTML = t ? note('volume', t) : ''; if (!t || !/^(Playing|Starting|Getting)/.test(t)) light(null); };
   tiles.play.onclick = () => { light('play'); speak(ex.ar, 0.85, audioMsg); };
   tiles.slow.onclick = () => { light('slow'); speak(ex.ar, 0.55, audioMsg); };
-  tiles.mic.onclick = () => { light('mic'); listen(heard, () => { if (lit === 'mic') light(null); }); };
+  tiles.words.onclick = () => { if (lit !== 'words') light('words'); wordByWord(tiles.words, document.getElementById('phAr'), heard, () => { if (lit === 'words') light(null); }); };
   m9WireTutor(L, ex, L.hx ? hxTurnPrompt(L, ex) : m9TurnPrompt(L, ex));
   if (done){ document.getElementById('toCur').onclick = () => show('lesson', id); return; }
   if (block){ document.getElementById('toOpen').onclick = () => stepPhrase(id, block.first); return; }
