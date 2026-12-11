@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEST · Egyptian Arabic Academy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#166B3F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arabic Academy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load alongside the page instead of holding it up: on a slow connection the text shows at once in the phone's
+     own font, then switches when these arrive. -->
+<link rel="preload" as="style" id="fontcss" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="m9.css?v=20261211a">
+<link rel="stylesheet" href="translator.css?v=20261211a">
+<style>
+/* Layout: one calm column; green marks the way forward, sand marks Arabic detail. */
+:root{
+  --bg:#F3F6F2; --surface:#ffffff; --sunk:#EEF2EE; --ink:#10231A; --muted:#5E6F66; --ink-2:#46584E; --line:#DCE4DD; --line-2:#C6D2C9;
+  --green:#166B3F; --green-hi:#125A36; --on-green:#ffffff; --pale:#E4F1E8; --pale-ink:#125A36; --deep:#0F3D2A; --on-deep:#F1F7F2; --deep-soft:#A9CDB8;
+  --sand:#9A4A07; --sand-pale:#FCEFD9; --amber:#E08A1E; --danger:#b42318; --danger-pale:#fdecea;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-ar:"Cairo","Segoe UI","Noto Naskh Arabic","Geeza Pro",sans-serif;
+  --r-lg:20px; --r:14px; --shadow:0 1px 2px rgba(20,40,30,.05),0 6px 20px rgba(20,40,30,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1512; --surface:#18201b; --sunk:#131a16; --ink:#e8efe9; --muted:#9aa89f; --ink-2:#b7c4bb; --line:#27322b; --line-2:#36443b;
+    --green:#2aa765; --green-hi:#35b872; --on-green:#06140c; --pale:#183324; --pale-ink:#8fe2b2; --deep:#0b2a1d; --on-deep:#eef6f0; --deep-soft:#8fbfa3;
+    --sand:#e2a85a; --sand-pale:#2c2416; --amber:#E39A35; --danger:#f08a80; --danger-pale:#3a1d1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px;border-radius:10px}
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:16px;height:16px} .ic.lg{width:26px;height:26px}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:800;letter-spacing:-.01em;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--green);color:var(--on-green);display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px -4px rgba(22,107,63,.6);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.brand:hover .logo{transform:rotate(-6deg) scale(1.04)}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+nav{display:flex;gap:4px}
+nav button{display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;border-radius:12px;padding:0 14px;font-size:14px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:background-color .16s,color .16s}
+nav button:hover{background:var(--sunk);color:var(--ink)}
+nav button.on,nav button.on:hover{background:var(--pale);color:var(--pale-ink)}
+.tab-ic{display:contents}
+
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+.sec{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 2px -4px}
+h1,h2,h3{margin:0;letter-spacing:-.015em;text-wrap:balance}
+.title{font-size:22px;font-weight:800;line-height:1.25}
+.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:8px;background:var(--sunk);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.green{background:var(--pale);color:var(--pale-ink)} .tag.sand{background:var(--sand-pale);color:var(--sand)}
+.muted{color:var(--muted)} .small{font-size:14px}
+.meta{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:14px}
+.meta .ic{margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:var(--r);padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,transform .05s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);color:var(--on-green)} .btn.primary:hover{background:var(--green-hi)}
+.btn.pale{background:var(--pale);color:var(--pale-ink)} .btn.pale:hover{filter:brightness(.97)}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)} .btn.ghost:hover{background:var(--sunk)}
+.btn.danger{background:var(--surface);border-color:var(--line);color:var(--danger)}
+.btn.block{width:100%} .btn.lg{padding:15px 20px;font-size:16px}
+.btn:disabled{opacity:.55;cursor:default}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Home (redesign): two columns on wide screens; the curriculum lesson is always first */
+.h-sec{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 2px -2px}
+.wrap.wide{max-width:1200px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+.col-a,.col-b{min-width:0;display:flex;flex-direction:column;gap:16px}
+@media (min-width:1000px){ .layout{grid-template-columns:400px minmax(0,1fr);gap:48px;align-items:start} .col-a.stick{position:sticky;top:92px} }
+.hd{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+.hd-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hd-count{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.home .card{border-radius:22px;box-shadow:0 1px 2px rgba(16,35,26,.04),0 14px 34px -20px rgba(16,35,26,.2)}
+.hero{container:hero/inline-size;padding:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px}
+@container hero (min-width:600px){
+  .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"body phrase" "cta phrase";column-gap:28px;padding:24px}
+  .hero-body{grid-area:body} .pp{grid-area:phrase} .hero-cta{grid-area:cta;align-self:end}
+}
+.hero-body{display:flex;flex-direction:column;gap:18px}
+.lc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lc-pill{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:99px;background:var(--pale);color:var(--pale-ink);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.lc-code{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lc-title{margin:10px 0 0;font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.lc-scen{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.lc-prog{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.lc-prog b{font-weight:700}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--pale-ink);white-space:nowrap}
+.conf .ic{width:14px;height:14px;stroke-width:3;align-self:center}
+.conf.zero{color:var(--muted);font-weight:600}
+.segs{display:grid;gap:6px;margin-top:10px}
+.seg{height:8px;border-radius:99px;background:var(--line)}
+.seg.done{background:var(--green)}
+.seg.now{background:var(--pale);box-shadow:inset 0 0 0 2px var(--green)}
+.seg.done.now{background:var(--green);box-shadow:none;outline:2px solid var(--green);outline-offset:2px}   /* a confirmed phrase she went back to */
+.pp{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:164px;padding:18px 20px 20px;border-radius:16px;background:var(--deep);color:var(--on-deep)}
+.pp-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--deep-soft)}
+.pp-ar{margin:0;font-family:"Noto Naskh Arabic",var(--font-ar);font-weight:700;line-height:1.5;text-align:left;color:#fff;overflow-wrap:anywhere}
+.pp-en{margin:2px 0 0;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--on-deep) 85%,var(--deep-soft))}
+.home .btn.primary{min-height:52px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(14,74,48,.32),0 8px 18px -8px rgba(22,107,63,.55)}
+.home .btn.primary:hover{background:var(--green-hi)}
+.sub{padding:18px;display:flex;flex-direction:column;gap:12px}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sc-title{font-size:16px;font-weight:700;line-height:1.35}
+.sc-tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-top:3px}
+.sc-right{display:flex;align-items:flex-start;gap:4px;flex:none}
+.sc-x{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;margin:-12px -12px -8px 0;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sc-x:hover{background:var(--sunk);color:var(--ink)}
+.sc-x.armed,.sc-x.armed:hover{background:var(--danger-pale);color:var(--danger)}
+.sc-right:has(.sc-x.armed) .sc-tag{display:none}
+.sc-meta{font-size:13px;color:var(--muted);margin-top:2px}
+.sub .segs{margin-top:8px}
+.sc-next{font-size:14px;color:var(--ink-2)} .sc-next .ar{font-family:"Noto Naskh Arabic",var(--font-ar);font-weight:700;font-size:20px;color:var(--ink)}
+
+/* Modules (redesign) */
+.mod-intro{margin:6px 0 0;max-width:62ch;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.mod-tools{display:flex;flex-wrap:wrap;gap:10px}
+.msearch{flex:1 1 180px;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 14px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;color:var(--muted);transition:border-color .16s,box-shadow .16s,color .16s}
+.msearch:hover{border-color:color-mix(in srgb,var(--line-2) 60%,var(--muted))}
+.msearch:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(22,107,63,.16);color:var(--green)}
+.msearch input[type=text]{flex:1;min-width:0;height:46px;padding:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;font-size:16px;font-weight:500;color:var(--ink)}
+.msearch input::placeholder{color:var(--muted);opacity:1}
+.mclear{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.mclear:hover{background:var(--sunk);color:var(--ink)}
+.mod-tools .btn{min-height:48px;padding:0 16px;font-size:14px;border-color:var(--line-2)}
+.mres{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mods{display:flex;flex-direction:column;gap:10px}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:border-color .18s,box-shadow .18s}
+.mod:hover{border-color:var(--line-2);box-shadow:0 10px 24px -18px rgba(16,35,26,.28)}
+.mod[open]{border-color:color-mix(in srgb,var(--green) 18%,var(--line));box-shadow:0 1px 2px rgba(16,35,26,.04),0 16px 32px -22px rgba(16,35,26,.28)}
+.mod summary{padding:14px 14px 14px 16px;gap:14px;font-weight:400;border-radius:17px}
+.mod-num{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--sunk);color:var(--ink-2);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
+.mod.active .mod-num{background:var(--pale);color:var(--pale-ink)}
+.mod[open] .mod-num{background:var(--green);color:var(--on-green)}
+/* A completed module turns green: tinted card, green border, a tick in place of its number */
+.mod.done{background:var(--pale);border-color:var(--green)}
+.mod.done .mod-num{background:var(--green);color:var(--on-green)}
+.mod.done .mod-num .ic{width:22px;height:22px;stroke-width:3}
+.mod.done .mod-count{color:var(--pale-ink);font-weight:600}
+.mod.done .list{border-top-color:rgba(22,107,63,.2)}
+.mod.done .lesson-row:hover{background:var(--surface)}
+.mod-done{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--green);color:var(--on-green);font-size:10.5px;letter-spacing:.05em;vertical-align:1px}
+.mod-done .ic{width:12px;height:12px;stroke-width:2.6}
+.mod-banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--green);color:var(--on-green)}
+.mod-banner>.ic{width:24px;height:24px;flex:none}
+.mod-banner b{display:block;font-size:16px;line-height:1.35}
+.mod-banner span{display:block;font-size:14px;opacity:.9;margin-top:2px}
+.mod-h{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mod-name{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.mod-count{display:block;font-size:13px;font-weight:500;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:4px;flex:none}
+.dot{width:14px;height:6px;border-radius:99px;background:var(--line)}
+.dot.p{background:var(--amber)} .dot.c{background:var(--green)}
+.mod .chev-box{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--muted)}
+.mod summary:hover .chev-box{background:var(--sunk);color:var(--ink)}
+.mod .chev{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.mod .list{margin:0 16px;padding:8px 0 10px;border-top:1px solid var(--line)}
+.mod .lesson-row{gap:12px;padding:8px;margin:0 -8px;width:calc(100% + 16px)}
+.mod .lesson-row:hover{background:var(--bg)}
+.st{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--line-2)}
+.st .half,.st .tick{display:none}
+.st.p{color:var(--amber)} .st.p .half{display:block;fill:currentColor;stroke:none}
+.st.c{color:var(--green)} .st.c .ring{fill:currentColor} .st.c .tick{display:block;stroke:#fff}
+.l-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);font-variant-numeric:tabular-nums}
+.l-st.p{color:var(--sand)} .l-st.c{color:var(--pale-ink)}
+.l-title{display:block;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.view{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--pale-ink);font-size:13px;font-weight:700}
+.lesson-row:hover .view{background:var(--pale);border-color:color-mix(in srgb,var(--green) 18%,var(--line))}
+.view .ic{width:15px;height:15px}
+.mnone{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 24px;background:var(--surface);border:1px dashed var(--line-2);border-radius:18px;text-align:center}
+.mnone .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--sunk);color:var(--ink-2)}
+summary{cursor:pointer;padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+.chev{transition:transform .2s} details[open] .chev{transform:rotate(180deg)}
+.lesson-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:9px 8px;cursor:pointer}
+.lesson-row:hover{background:var(--sunk)}
+.st-done{color:var(--green)}
+details .list{padding:0 0 10px}
+
+/* Lesson */
+.backrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:6px;border-radius:99px;background:var(--sunk)}
+.steps i.c{background:var(--green)} .steps i.a{background:var(--sand)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sand);background:var(--sand-pale);padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.audio{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.actions{display:flex;flex-direction:column;gap:10px}
+.hint{display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:center;font-size:13px;color:var(--muted)}
+.btn .ic{transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.back:hover .ic{transform:translateX(-3px)} .go:hover .ic{transform:translateX(4px)} .again:hover .ic{transform:rotate(-40deg)}
+.btn.back{min-height:44px;padding:0 16px 0 12px;font-size:14px;border-color:var(--line-2)}
+.code-pill{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:99px;background:var(--pale);color:var(--pale-ink);font-size:12.5px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lhead{display:flex;flex-direction:column;gap:8px}
+.ltitle{margin:0;font-size:clamp(26px,3.2cqw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.lmeta{display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)}
+.lmeta>.ic{margin-top:3px;width:18px;height:18px;color:var(--muted)}
+.lctx{align-self:flex-start;margin-top:2px}   /* the context label lines up with the title and progress, on its own line */
+.lmeta p{margin:0;font-size:15px;line-height:1.55;text-wrap:pretty}
+.ctx-chip{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:99px;background:var(--sunk);color:var(--ink-2);font-size:12.5px;font-weight:700;white-space:nowrap}
+
+/* Lesson (redesign): phrase card beside the tutor and actions on wide screens, one column below 960px */
+.lesson{container:lesson/inline-size;width:100%;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.lesson>.note{margin-top:0}
+.lintro{display:flex;flex-direction:column;gap:20px}
+.lesson .card{border-radius:22px;box-shadow:0 1px 2px rgba(16,35,26,.04),0 14px 34px -20px rgba(16,35,26,.2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.side .actions{order:-1}   /* one column (phone, tablet): the Complete buttons come straight after the phrase, before the tutor */
+@container lesson (min-width:960px){ .stage{grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:stretch} .side .actions{order:0} }
+.phrase{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(28px,4.5cqw,44px) clamp(20px,4cqw,40px);text-align:center}
+.phrase-text{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;align-self:stretch}   /* full width, so Back / Forward sit at the card's edges */
+.phrase .badge{margin:0;min-height:26px;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.08em}
+/* Back / Forward beside the phrase number (a blank space keeps the number centred on the first and last phrase) */
+.pnav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;width:100%}
+.pnav>:nth-child(2){justify-self:center}
+.pn-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink-2);cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+.pn-btn:hover{background:var(--sunk);border-color:var(--line-2);color:var(--ink)}
+.pn-btn:active{transform:scale(.94)}
+.pn-btn .ic{width:20px;height:20px}
+.lblock{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:var(--sand-pale);color:var(--ink);font-size:14px;line-height:1.5;text-wrap:pretty}
+.lblock>.ic{flex:none;margin-top:2px;color:var(--sand)}
+.pdone{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;background:var(--pale);color:var(--pale-ink);font-size:14.5px;font-weight:700}
+.lreset{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.lreset:hover{background:var(--sunk);color:var(--ink)}
+.lreset.armed,.lreset.armed:hover{background:var(--danger-pale);color:var(--danger)}
+.btn.restart.armed,.btn.restart.armed:hover{background:var(--danger-pale);color:var(--danger);border-color:transparent}
+.restart-why{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty} .restart-why b{color:var(--ink)}
+.restart-card{display:flex;flex-direction:column;gap:12px;padding:16px;margin-top:12px}
+.arabic{margin:0;font-family:var(--font-ar);font-weight:700;font-size:clamp(54px,8cqw,84px);line-height:1.55;direction:rtl;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.arabic.long{font-size:clamp(36px,5.6cqw,60px)}
+.latin{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.english{font-size:17px;font-weight:500;line-height:1.4;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:384px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:12px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+.tile-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:99px;background:var(--sunk);color:var(--ink);transition:background-color .16s ease,color .16s ease,transform .2s cubic-bezier(.2,.7,.2,1)}
+.tile.lead .tile-ic{background:var(--green);color:var(--on-green)}
+.tile:hover{border-color:var(--line-2);background:var(--bg);box-shadow:0 10px 22px -16px rgba(16,35,26,.3)}
+.tile:hover .tile-ic{background:var(--pale);color:var(--pale-ink);transform:scale(1.06)}
+.tile.lead:hover .tile-ic{background:var(--green-hi);color:var(--on-green)}
+.tile:active{transform:scale(.97)}
+.tile.on,.tile.on:hover{border-color:var(--green);background:var(--pale);box-shadow:0 0 0 4px rgba(22,107,63,.12)}
+.tile.on .tile-ic,.tile.on:hover .tile-ic{background:var(--green);color:var(--on-green);animation:eaa-beat 1.1s ease-in-out infinite}
+.tile.rec.on .tile-ic,.tile.rec.on:hover .tile-ic{animation:eaa-ring 1.4s ease-out infinite}
+@keyframes eaa-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes eaa-ring{0%{box-shadow:0 0 0 0 rgba(22,107,63,.5)}100%{box-shadow:0 0 0 12px rgba(22,107,63,0)}}
+#heard{width:100%;margin-top:-16px} #heard:empty{display:none}
+[data-w]{border-radius:.25em;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-w].on{background:var(--green);color:var(--on-green);box-shadow:0 0 0 .08em var(--green)}
+.wbw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px 14px;border-radius:16px;background:var(--pale);color:var(--pale-ink);text-align:center}
+.wbw-n{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+.wbw-ar{font-family:var(--font-ar);font-size:30px;font-weight:700;line-height:1.5;color:var(--ink)}
+.wbw-en{font-size:19px;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+.wbw-en.none{font-size:15px;font-weight:500;color:var(--muted)}
+.wbw-note{margin-top:6px;font-size:13px;line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+.side{min-width:0;display:flex;flex-direction:column;gap:16px}
+.tutor-card{display:flex;flex-direction:column;gap:16px;padding:20px}
+.tutor-card .tutor-ico{width:44px;height:44px}
+.tutor-t{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.tutor-d{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.wrap-row{flex-wrap:wrap;gap:6px 10px}
+.tutor-card #tutorBox .log{margin-top:0}
+.btn.live-btn{background:var(--surface);border-color:var(--green);color:var(--pale-ink);box-shadow:0 0 0 4px rgba(22,107,63,.12)}
+.live-dot{flex:none;width:8px;height:8px;border-radius:99px;background:var(--green);animation:eaa-ring 1.4s ease-out infinite}
+.lesson .actions .btn{min-height:48px}
+.lesson .actions .go{min-height:56px;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(14,74,48,.32),0 8px 18px -8px rgba(22,107,63,.55)}
+.lesson .actions .again{border-color:var(--line-2)}
+.lesson .hint{justify-content:flex-start;text-align:left;padding:6px 4px 0}
+.lesson .hint .ic{margin-top:2px}
+.hint i{padding-right:.16em}   /* the font has no true italic; the slanted letters would lean into the next space */
+@media (prefers-reduced-motion:reduce){ .tile,.tile *,.live-dot,.btn .ic{animation:none !important;transition:none !important} }
+
+/* Lesson preview (redesign): scenario + continue on the left, the expression list on the right from 1000px */
+.pvw,.pgw{container:page/inline-size;width:100%;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.pvw .card,.pgw .card{border-radius:22px;box-shadow:0 1px 2px rgba(16,35,26,.04),0 14px 34px -20px rgba(16,35,26,.2)}
+.pv-mod{margin:0;font-size:15px;font-weight:500;color:var(--muted)}
+.pvw .lhead{gap:4px}
+.pv{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"scn" "cont" "list";gap:20px}   /* one column: Start / Resume sits above the list */
+.pv-scn{grid-area:scn;min-width:0} .pv-list{grid-area:list;min-width:0} .pv-cont{grid-area:cont;min-width:0}
+@container page (min-width:1000px){ .pv{grid-template-columns:400px minmax(0,1fr);grid-template-areas:"scn list" "cont list";grid-template-rows:auto 1fr;gap:20px 48px} .pv-cont{align-self:start} }
+.pv-scn,.pv-cont{display:flex;flex-direction:column;gap:16px;padding:20px}
+.pv-scn-top{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pv-h{display:flex;align-items:center;gap:10px}
+.pv-h h2{margin:0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pv-ico{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--pale);color:var(--pale-ink)}
+.pv-scen{margin:0;font-size:16px;font-weight:500;line-height:1.55;text-wrap:pretty}
+.pv-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.pv-stats>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pv-stats>div>span:first-child{font-size:12.5px;font-weight:600;color:var(--muted)}
+.pv-stats b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.st-pill{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:99px;font-size:13.5px;font-weight:800;background:var(--sunk);color:var(--ink-2)}
+.st-pill i{width:7px;height:7px;border-radius:99px;background:var(--muted)}
+.st-pill.in_progress{background:var(--sand-pale);color:var(--sand)} .st-pill.in_progress i{background:var(--amber)}
+.st-pill.complete{background:var(--pale);color:var(--pale-ink)} .st-pill.complete i{background:var(--green)}
+.pv-list{display:flex;flex-direction:column;gap:14px}
+.pv-lh{display:flex;flex-direction:column;gap:6px}
+.pv-lh h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+.pv-lh p{margin:0;max-width:64ch;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.pv-lh .ctx-chip{gap:6px;min-height:26px}
+.exprs-card{padding:0}
+.exprs{list-style:none;margin:0;padding:8px}
+.exprs li{padding:2px 0} .exprs li+li{border-top:1px solid var(--sunk)}
+.expr{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:0;border-radius:14px;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background-color .14s ease}
+.expr:hover{background:var(--bg)} .expr:active{background:var(--sunk)}
+.num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--sunk);color:var(--ink-2);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.num.done{background:var(--green);color:var(--on-green)}
+.num.now{background:var(--pale);color:var(--pale-ink);box-shadow:inset 0 0 0 2px var(--green)}
+.expr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.expr-top{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.expr-ar{font-family:var(--font-ar);font-size:30px;font-weight:700;line-height:1.5}
+.expr-lat{font-size:15px;font-weight:700;line-height:1.4}
+.expr-en{font-size:14px;font-weight:500;line-height:1.4;color:var(--muted)}
+.chip-ok,.chip-now{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.chip-ok{background:var(--pale);color:var(--pale-ink)} .chip-ok .ic{width:12px;height:12px;stroke-width:3}
+.chip-now{background:var(--sand-pale);color:var(--sand)}
+.spk{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:99px;background:var(--sunk);color:var(--ink-2);transition:background-color .16s ease,color .16s ease,transform .2s cubic-bezier(.2,.7,.2,1)}
+.expr:hover .spk{background:var(--pale);color:var(--pale-ink);transform:scale(1.06)}
+.expr.on,.expr.on:hover{background:var(--pale)}
+.expr.on .spk,.expr.on:hover .spk{background:var(--green);color:var(--on-green);animation:eaa-beat 1.1s ease-in-out infinite}
+.pv-ch{display:flex;flex-direction:column;gap:10px}
+.pv-ch h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+.pv-ch p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty} .pv-ch p b{color:var(--ink)}
+.pv-ch .segs{margin-top:0}
+.pv-btns{display:flex;flex-direction:column;gap:10px}
+.pv-btns .go-btn{min-height:52px}
+
+/* Progress (redesign): one column on phones; two columns from 1000px */
+.pg{display:flex;flex-direction:column;gap:16px}
+.pg-col{display:contents}
+/* On a phone the cards are reordered (o1-o6), so the browser's scroll anchoring can hold a card that is really
+   below the one being opened, and the page jumps: the opened card's title slides off the top. Turn it off here. */
+.pgw,body.on-settings{overflow-anchor:none}   /* opening or closing a Settings card leaves its title where she tapped it: the browser never scrolls to keep something else in place */
+.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
+@container page (min-width:1000px){ .pg{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:start} .pg-col{display:flex;flex-direction:column;gap:16px;min-width:0} }
+/* Settings: the progress card. Lessons complete leads; the bar shows complete (green) and in progress (amber). */
+.ov{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.ov-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ov-k{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ov-pct{font-size:13px;font-weight:800;color:var(--pale-ink);font-variant-numeric:tabular-nums}
+.ov-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:-6px}
+.ov-main b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.ov-main span{font-size:15px;font-weight:600;color:var(--ink-2)}
+.ov-main small{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ov-bar{display:flex;gap:3px;height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.ov-bar i{display:block;height:100%;border-radius:99px;flex:none}
+.ov-bar .c{background:var(--green)} .ov-bar .p{background:var(--amber)}
+.ov-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.ov-it{min-width:0}
+.ov-it b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.ov-it span{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink-2);white-space:nowrap}
+.ov-it span i{flex:none;width:8px;height:8px;border-radius:99px;background:var(--amber)}
+.ov-it span .ic{width:14px;height:14px;stroke-width:3;color:var(--green)}
+.ov-row .ov-it+.ov-it{padding-left:12px;border-left:1px solid var(--line)}
+.ov-it span i.n{background:var(--line-2)}   /* "Not started" marker on Settings: the empty part of the bar */
+.pcard{display:flex;flex-direction:column;gap:14px;padding:20px}
+.pcard h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+/* Settings cards that fold away: Move to another device, Daily backup */
+.pfold{padding:0}
+.pfold > summary{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:16px 14px 16px 20px;font-weight:400;border-radius:inherit}
+.pfold > summary h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+.pfold-s{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.pfold .tutor-ico{width:44px;height:44px}
+.pfold .chev-box{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--muted);transition:transform .2s ease,background-color .16s ease}
+.pfold > summary:hover .chev-box{background:var(--sunk);color:var(--ink)}
+.pfold[open] > summary .chev-box{transform:rotate(180deg)}
+.pfold-in{display:flex;flex-direction:column;gap:14px;padding:0 20px 20px}
+.pfold-in > .pdesc:first-child{margin:0}
+.pfold .adv:not([open]) .chev{transform:none}   /* the folds inside keep their own arrow */
+.pdesc{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.tutor-ico.green{background:var(--pale);color:var(--pale-ink)}
+.pcard .tutor-head{gap:14px} .pcard .tutor-ico{width:44px;height:44px}
+.mrow{display:flex;align-items:center;gap:14px;padding:12px 0}
+.mrow+.mrow{border-top:1px solid var(--sunk)}
+.mnum{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--sunk);color:var(--ink-2);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.mnum.active{background:var(--pale);color:var(--pale-ink)}
+.mnum.done{background:var(--green);color:var(--on-green)} .mnum.done .ic{width:18px;height:18px;stroke-width:3}
+.mrow-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mrow-t{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;flex-wrap:wrap}
+.mrow-n{font-size:15px;font-weight:700;line-height:1.35}
+.mrow-c{display:inline-flex;gap:8px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.mrow-p{color:var(--sand)}
+.bar8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.bar8 span{height:6px;border-radius:99px;background:var(--line)} .bar8 .p{background:var(--amber)} .bar8 .c{background:var(--green)}
+.pfoot{display:flex;align-items:flex-start;gap:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
+.pfoot .ic{margin-top:2px} .pfoot p{margin:0;font-size:13px;line-height:1.5}
+.pgw .btn{min-height:44px;padding:0 16px;font-size:14px;border-radius:14px}
+.pgw .btn.ghost,.pgw label.btn{border-color:var(--line-2)}
+.pgw .btn.danger{border-color:color-mix(in srgb,var(--danger) 35%,transparent)} .pgw .btn.danger:hover{background:var(--danger-pale)}
+.pgw .btn.push{margin-left:auto}
+.pgw .btn:disabled{opacity:.5;cursor:not-allowed}
+/* Save / Load backup file share one row, each taking half, even on a narrow phone */
+.pgw .row.pair{flex-wrap:nowrap}
+.pgw .row.pair>.btn{flex:1 1 0;min-width:0;padding:0 8px;gap:6px;font-size:clamp(12.5px,3.6cqw,14px)}
+@container page (max-width:310px){ .pgw .row.pair>.btn .ic{display:none} }   /* very small phones: text only */
+.keyrow{display:flex;flex-wrap:wrap;gap:10px}
+.keyrow input{flex:999 1 240px;min-width:0;height:48px;border-color:var(--line-2);border-radius:14px}
+.keyrow .btn{flex:1 0 auto;min-height:48px}
+.pgw textarea.code{min-height:128px;border-color:var(--line-2);border-radius:14px;background:var(--bg);font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;resize:vertical}
+/* "Show progress text": the raw text is tucked away until asked for */
+.adv{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.adv summary{justify-content:flex-start;gap:8px;min-height:44px;padding:0 14px;font-size:14px;color:var(--pale-ink)}
+.adv .chev{width:16px;height:16px} .adv[open] .chev{transform:rotate(180deg)}
+.adv-in{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+.pgw .adv textarea.code{background:var(--surface)}
+.bk-more .bk-row{background:var(--surface)}   /* older backups sit on white inside the tinted fold */
+.reset-row{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.reset-row .pdesc{margin:0;align-self:stretch}   /* the explanation reads left to right; the Start over button sits in the middle */
+.tint{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.tint>b{display:block;font-size:13px;font-weight:800} .tint p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)} .tint p b{color:var(--ink)}
+.ios-warn{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--sand-pale);color:var(--sand)}
+.ios-warn .ic{margin-top:2px;flex:none} .tint .ios-warn p{margin:0;font-size:13.5px;color:var(--ink-2)} .tint .ios-warn p b{color:var(--ink)}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.bk-list{display:flex;flex-direction:column;gap:8px}
+.bk-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:14px 14px 14px 16px}
+.bk-row>div{flex:1 1 168px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bk-row>div b{font-size:14px;font-variant-numeric:tabular-nums} .bk-row>div span{font-size:13px;font-weight:500;color:var(--muted)} .bk-tr{font-style:normal}
+#stateMsg .note,#stateMsg .warn,#bkMsg .note,#bkMsg .warn,#keyMsg .note,#keyMsg .warn{margin-top:0}
+#stateMsg:empty,#bkMsg:empty,#keyMsg:empty{display:none}
+
+/* Confirmation pop-up */
+dialog.modal{border:0;padding:0;border-radius:22px;background:var(--surface);color:var(--ink);width:min(420px,calc(100% - 32px));box-shadow:0 24px 60px -12px rgba(16,35,26,.45)}
+dialog.modal::backdrop{background:rgba(16,35,26,.55)}
+.mdl-in{padding:24px;display:flex;flex-direction:column;gap:10px}
+.mdl-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--pale);color:var(--pale-ink);margin-bottom:4px}
+.mdl-ic.danger{background:var(--danger-pale);color:var(--danger)}
+dialog.modal h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em}
+dialog.modal p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
+.mdl-btns{display:flex;flex-wrap:wrap-reverse;gap:10px;margin-top:12px}
+.mdl-btns .btn{flex:1 1 140px;min-height:48px;border-radius:14px}
+.mdl-btns .btn.ghost{border-color:var(--line-2)}
+.btn.danger-solid{background:var(--danger);color:var(--surface)} .btn.danger-solid:hover{filter:brightness(.92)}
+.mdl-btns .btn:disabled{opacity:.55;cursor:wait}
+
+.note,.warn{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px;text-align:left}
+.note{background:var(--pale);color:var(--pale-ink)}
+.warn{background:var(--danger-pale);color:var(--danger)}
+.note .ic,.warn .ic{margin-top:1px}
+
+/* Tutor */
+.tutor-head{display:flex;gap:12px;align-items:flex-start}
+.tutor-ico{width:42px;height:42px;border-radius:13px;background:var(--sand-pale);color:var(--sand);display:grid;place-items:center;flex:none}
+.log{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:2px}
+.log p{margin:0;max-width:85%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.5}
+.log p[data-who="tutor"]{background:var(--sunk);border-bottom-left-radius:5px;align-self:flex-start}
+.log p[data-who="me"]{background:var(--green);color:var(--on-green);border-bottom-right-radius:5px;align-self:flex-end}
+.log:empty{display:none}
+.tstatus{display:flex;align-items:center;gap:8px;min-height:22px;margin:10px 0;font-size:14px;color:var(--muted)}
+.compose{display:flex;gap:8px;margin-top:10px}
+input[type=text],input[type=password],textarea{width:100%;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 20%,transparent)}
+textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;flex:none}
+@keyframes pulse{50%{opacity:.3}}
+
+/* Search */
+.searchbox{position:relative}
+.searchbox>.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.searchbox input{padding-left:44px;padding-right:50px}
+.searchbox .sclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px}
+.result{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 4px;cursor:pointer}
+.result:hover{background:var(--sunk)}
+div.result{cursor:default;flex-wrap:wrap}
+.chips-intro{margin:2px 0 12px;font-size:14px;color:var(--muted)} .chips-intro b{color:var(--ink)}
+.chip-group{margin-top:14px} .chip-group>b{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s,border-color .14s}
+.chip:hover{background:var(--pale);border-color:var(--green);color:var(--pale-ink)} .chip:active{transform:scale(.97)}
+.r-open{flex:1 1 220px;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
+.r-play{display:flex;gap:8px;flex:none}
+.btn.sm{padding:8px 12px;font-size:14px;gap:6px}
+.btn.ghost.sm{border-color:var(--line-2)}
+.result .ar{font-family:var(--font-ar);font-weight:700;direction:rtl;font-size:20px}
+
+/* Microphone banner */
+.wrap.micbar{padding-top:14px;padding-bottom:0}
+.micbar .note,.micbar .warn{margin-top:0;align-items:center;flex-wrap:wrap}
+.micbar .note>div,.micbar .warn>div{flex:1;min-width:200px}
+.micbar .btn{padding:8px 14px;font-size:14px;background:var(--surface);border-color:var(--line);color:var(--ink)}
+
+/* Footer */
+.foot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 16px 28px;font-size:13px;color:var(--muted)}
+.foot.off>*{display:none}   /* "Powered by" shows only on Settings; the footer's bottom space stays so pages clear the tab bar */
+.foot button{background:none;border:0;padding:6px 10px;color:var(--muted);cursor:pointer;font-weight:600}
+.foot button:hover{color:var(--ink)}
+.foot a{color:var(--pale-ink);font-weight:700}
+
+/* Toast */
+/* Motion: each new page fades and rises in, and its cards follow in a short cascade (capped at ~0.5 s).
+   Re-rendering the same page (the next phrase card) only eases the main card. Reduced-motion turns all of this off. */
+@keyframes eaa-page{from{opacity:0}to{opacity:1}}
+@keyframes eaa-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes eaa-soft{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.enter{animation:eaa-page .22s ease-out}
+#app.enter [data-anim]{animation:eaa-in .42s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:min(calc(var(--i) * 45ms),495ms)}
+details.mod.opening .lesson-row{animation:eaa-in .32s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:min(calc(var(--i, 0) * 35ms), 280ms)}
+#app.enter-soft :is(.phrase,.lprog,.hero,.pv-cont){animation:eaa-soft .28s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes eaa-toast{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast.pop{animation:eaa-toast .26s cubic-bezier(.2,.7,.2,1)}
+.toast .muted{color:inherit;opacity:.82;font-weight:500}   /* secondary text, e.g. "(Google voice)", in a softer shade of the toast's own text */
+@keyframes eaa-modal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes eaa-fade{from{opacity:0}to{opacity:1}}
+dialog.modal[open]{animation:eaa-modal .24s cubic-bezier(.2,.7,.2,1)}
+dialog.modal[open]::backdrop{animation:eaa-fade .24s ease-out}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:max-content;max-width:min(calc(100vw - 32px),520px);background:var(--green);color:var(--on-green);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 30px -6px rgba(14,74,48,.45)}
+
+/* Tablet: four tabs in the top bar; a little less space between them keeps the subtitle on one line */
+@media (min-width:621px) and (max-width:900px){ nav{gap:2px} nav button{padding:0 10px} }
+@media (min-width:760px) and (max-width:900px){ .brand small{white-space:nowrap} }   /* below 760px it may wrap rather than push the bar off screen */
+/* Phone: navigation moves to a bottom tab bar */
+@media (max-width:620px){
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}  /* a blur here would trap the fixed tab bar inside the header */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--surface);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;font-size:12px;padding:0;color:var(--muted)}
+  nav button:hover,nav button.on,nav button.on:hover{background:none}
+  nav button.on{color:var(--pale-ink)}
+  .tab-ic{display:grid;place-items:center;width:56px;height:28px;border-radius:99px;transition:background-color .2s}
+  nav button:active .tab-ic{background:var(--sunk)}
+  nav button.on .tab-ic{background:var(--pale)}
+  .dots{display:none}
+  .foot{padding-bottom:calc(92px + env(safe-area-inset-bottom))}   /* clears the bottom tab bar */
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+.testtag{color:var(--sand) !important;font-weight:800 !important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="brand" onclick="show('dashboard')" aria-label="Go to Home">
+      <span class="logo" id="logoMark"></span>
+      <span>Egyptian Arabic Academy<small class="testtag">TEST COPY · your real progress is not changed</small></span>
+    </button>
+    <nav id="nav">
+      <button data-v="dashboard"></button>
+      <button data-v="search"></button>
+      <button data-v="tr" hidden></button>
+      <button data-v="progress"></button>
+    </nav>
+  </div>
+</header>
+<div class="wrap micbar" id="micbar" role="status" hidden></div>
+<div class="wrap micbar" id="appbar" role="status" hidden></div>
+<main class="wrap" id="app"></main>
+<footer class="foot"><button id="poweredBy" aria-expanded="false" onclick="this.setAttribute('aria-expanded','true');document.getElementById('contact').hidden=false">Powered by</button>
+  <a id="contact" href="mailto:sajeeu@gmail.com" hidden>sajeeu@gmail.com</a></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- ?v= is the release stamp: change it (here and on m9.css) whenever any of these files change, so phones fetch the new copy instead of a saved one. -->
+<script src="curriculum.js?v=20261211a"></script>
+<!-- Word by word: the English meaning of every Arabic word in the lessons, built from words/words-*.txt by build-words.js. -->
+<script src="words.js?v=20261211a"></script>
+<!-- Module 09 (Pediatrics): lesson data, then its pages. The app still runs as Modules 01-08 if these fail to load. -->
+<script src="module9.js?v=20261211a"></script>
+<!-- History taking: built from the sheet and conversation sources by pediatrics-history-sheets/build-hx.js; m9.js adds them to Module 09. -->
+<script src="pedhistory.js?v=20261211a"></script>
+<script src="m9.js?v=20261211a"></script>
+<!-- Conversation Translator (its own tab). The app runs as before if it fails to load. Its recordings are kept in their own
+     storage (never the lesson progress) and are included in Settings > Daily backup and the backup file. -->
+<script>var TR_IN_APP = true;</script>
+<script src="translator.js?v=20261211a"></script>
+<script>
+/* ---------- State ---------- */
+const KEY = 'eaa_test_egyptian_academy_v92';
+// TEST COPY: starts from a copy of the real progress the first time; the real progress is only read here, never written.
+try { if (localStorage.getItem(KEY) === null && localStorage.getItem('egyptian_academy_v92') !== null) localStorage.setItem(KEY, localStorage.getItem('egyptian_academy_v92')); } catch {}
+const HAS_M9 = typeof M9_VIEWS !== 'undefined' && !!M9_VIEWS;   // Module 09 is loaded (m9.js added its lessons to CURRICULUM)
+const HAS_TR = typeof TR_VIEWS !== 'undefined' && !!TR_VIEWS;   // the Conversation Translator is loaded (translator.js)
+const byId = Object.fromEntries(CURRICULUM.map(l => [l.id, l]));
+// Totals come from the curriculum, so adding a module later needs no other change.
+const MODULES = [...new Set(CURRICULUM.map(l => l.module))].sort((a, b) => a - b);
+const N_HX = typeof HXL !== 'undefined' ? HXL.length : 0;   // History taking: standalone, counted on its own on Home
+const N_LESSONS = CURRICULUM.length, N_PHRASES = CURRICULUM.reduce((n, l) => n + l.ex.length, 0);
+// Module names, as given by the course author (not part of the curriculum file).
+const MODULE_NAMES = { 1: 'Greetings & Introductions', 2: 'Everyday Essentials', 3: 'Everyday Conversations', 4: 'Hospital Team Communication',
+  5: 'Patient Interviews', 6: 'Examinations & Patient Care', 7: 'Clinical Communication', 8: 'Advanced Egyptian Conversations', 9: 'Pediatrics' };
+const label = id => byId[id]?.code || id.replace('_', ' ');   // "M01_L01" -> "M01 L01"; history sheets carry their own code ("HS01 L03")
+// iPhone or iPad (iPadOS reports itself as a Mac with a touch screen). Their Home Screen app keeps its own storage.
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;                         // Chrome's install prompt, when it offers one
+
+function freshState(){ return { completed: [], lessons: {}, verified_spoken_passes: 0, mode: 'simplified_learner_confirmed' }; }
+let S = load();
+function load(){ let st = null; try { st = JSON.parse(localStorage.getItem(KEY)); } catch {} return repair(st || freshState()); }
+/* Keeps saved progress usable after an app update: if a lesson ever gets fewer phrases, positions are kept in range,
+   and progress for a lesson ID that no longer exists is set aside in "retired" (never thrown away). */
+function repair(st){
+  st = { ...freshState(), ...st, lessons: { ...(st.lessons || {}) }, retired: { ...(st.retired || {}) } };
+  for (const i of st.completed || []) if (!byId[i]) st.retired[i] = 'completed';
+  st.completed = [...new Set((st.completed || []).filter(i => byId[i]))];
+  for (const [id, x] of Object.entries(st.lessons)){
+    if (!byId[id] || !x || typeof x !== 'object'){ st.retired[id] = x; delete st.lessons[id]; continue; }
+    const n = byId[id].ex.length;
+    const confirmed = [...new Set((Array.isArray(x.confirmed) ? x.confirmed : []).filter(c => Number.isInteger(c) && c >= 1 && c <= n))];
+    st.lessons[id] = { ...x, confirmed, idx: Math.min(Math.max(Number.isInteger(x.idx) ? x.idx : 1, 1), n) };
+  }
+  if (!Object.keys(st.retired).length) delete st.retired;
+  if ('dismissed' in st) st.dismissed = Array.isArray(st.dismissed) ? st.dismissed.filter(i => byId[i]) : [];   // Home cards she removed
+  return st;
+}
+function save(){ S.last_updated = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+const snapshotText = st => `ACADEMY_STATE_V9\n${JSON.stringify(st)}`;
+// Check a pasted or saved snapshot; returns the state, or null if it isn't valid.
+function parseSnapshot(text){
+  try {
+    const obj = JSON.parse(String(text).replace(/^\s*ACADEMY_STATE_V9\s*/, ''));
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || 'kind' in obj || !('completed' in obj || 'lessons' in obj)) return null;   // not a progress snapshot
+    const ok = (obj.completed || []).every(i => byId[i]) && Object.entries(obj.lessons || {}).every(([i, x]) =>
+      byId[i] && Number.isInteger(x.idx) && x.idx >= 1 && x.idx <= byId[i].ex.length && Array.isArray(x.confirmed));
+    return ok ? { ...freshState(), ...obj } : null;
+  } catch { return null; }
+}
+
+/* Daily backup: a copy of the progress is kept in this browser every day at 23:00 (the last 7 days).
+   A web page can't run while it is closed, so a missed 23:00 is caught up the next time the app opens;
+   nothing can change while it is closed, so that copy is the same as it was at 23:00. */
+const BKEY = 'eaa_test_egyptian_academy_backups';
+const backups = () => { try { return JSON.parse(localStorage.getItem(BKEY)) || []; } catch { return []; } };
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function dailyBackup(){
+  if (HAS_TR) trDailyBackup();                                     // Translator transcripts and results for the same 23:00 (its own storage)
+  const now = new Date(), due = new Date(now);
+  if (now.getHours() < 23) due.setDate(due.getDate() - 1);           // the most recent 23:00 that has passed
+  const slot = dayKey(due), list = backups();
+  if (list[0]?.slot >= slot) return;                                 // already backed up for that 23:00
+  if (!S.completed.length && !Object.keys(S.lessons).length) return; // nothing to back up yet
+  list.unshift({ slot, at: now.toISOString(), state: S });
+  try { localStorage.setItem(BKEY, JSON.stringify(list.slice(0, 7))); } catch {}
+}
+
+const isDone = id => S.completed.includes(id);
+const status = id => isDone(id) ? 'complete' : (S.lessons[id] ? 'in_progress' : 'not_started');
+// Primary = earliest lesson in curriculum order that is not complete (never "last visited").
+const primary = () => CURRICULUM.find(l => !isDone(l.id)) || null;
+const others = () => { const p = primary(); return CURRICULUM.filter(l => l !== p && status(l.id) === 'in_progress' && l.module !== 9); };   // Module 09 has its own "Next in Pediatrics" card
+const confirmedCount = () => Object.values(S.lessons).reduce((a, x) => a + x.confirmed.length, 0);
+
+function startLesson(id){ if (!S.lessons[id]) { S.lessons[id] = { idx: 1, confirmed: [] }; save(); } }
+
+/* Learner confirms the phrase on screen (Back and Forward can show any phrase of the lesson). Idempotent: each
+   phrase is confirmed once. She then goes to the next phrase not yet confirmed; the lesson completes when all are. */
+const nextOpen = (L, st, n) => { const open = L.ex.map(e => e.n).filter(k => !st.confirmed.includes(k));
+  const can = open.length > 1 ? open.filter(k => k !== L.ex.length) : open;   // the last phrase waits until it is the only one left
+  return can.find(k => k > n) || can[0] || 0; };
+function confirmExpression(id, n){
+  const L = byId[id], st = S.lessons[id];
+  if (!st || isDone(id) || !(n >= 1 && n <= L.ex.length) || st.confirmed.includes(n)) return;   // ignore duplicates / stale clicks
+  if (n === L.ex.length && st.confirmed.length < L.ex.length - 1) return;      // the last phrase finishes the lesson: only once all others are confirmed
+  st.confirmed.push(n);
+  if (st.confirmed.length < L.ex.length) { st.idx = nextOpen(L, st, n); save(); return show('lesson', id); }
+  S.completed.push(id); save();                                               // lesson complete, counted once
+  const i = CURRICULUM.indexOf(L);
+  const next = CURRICULUM.slice(i + 1).find(l => !isDone(l.id));
+  if (!next) return show('finished');
+  startLesson(next.id); show('lesson', next.id, { justFinished: id });
+}
+
+/* Back and Forward move through this lesson's phrases only. They change what is on screen, never the saved progress,
+   the phrase she is on, or the primary lesson. No Back on the first phrase, no Forward on the last. */
+function stepPhrase(id, n){ const L = byId[id]; if (!S.lessons[id] || isDone(id) || !(n >= 1 && n <= L.ex.length)) return; show('lesson', id, { view: n }); }
+const viewOf = (id, opts) => { const s = S.lessons[id], v = opts?.view; return Number.isInteger(v) && v >= 1 && v <= byId[id].ex.length ? v : s.idx; };
+const navBtn = (dir, id, n, what) => `<button type="button" class="pn-btn" id="${dir === 'prev' ? 'prevP' : 'nextP'}" data-step="${n}" aria-label="${dir === 'prev' ? 'Back' : 'Forward'} to ${what} ${n}">${ic(dir === 'prev' ? 'chevl' : 'chevr')}</button>`;
+function phraseNav(id, v, what, middle){
+  const n = byId[id].ex.length, sp = '<span class="pn-sp" aria-hidden="true"></span>';
+  return `<div class="pnav">${v > 1 ? navBtn('prev', id, v - 1, what) : sp}${middle}${v < n ? navBtn('next', id, v + 1, what) : sp}</div>`;
+}
+/* On the last phrase, Complete (which finishes the lesson) waits until every other phrase is confirmed.
+   Returns the phrases still open, and the reason shown under the disabled button. */
+function finishBlock(L, s, v, what){
+  if (v !== L.ex.length || s.confirmed.includes(v)) return null;
+  const open = L.ex.map(e => e.n).filter(k => k !== v && !s.confirmed.includes(k));
+  if (!open.length) return null;
+  const k = open.length, list = k === 1 ? `${what} ${open[0]} isn't` : k <= 3 ? `${what}s ${open.slice(0, -1).join(', ')} and ${open[k - 1]} aren't`
+    : `${k} ${what}s aren't`;                                          // a long conversation: a count, not a long list
+  return { first: open[0], why: `You can't finish the lesson yet: ${list} confirmed. Confirm ${k === 1 ? 'it' : 'them'} first, then come back to this last ${what}.` };
+}
+/* Reset lesson: clears every confirmed phrase of this lesson and goes back to phrase 1. A second tap confirms. */
+const resetBtn = (id, what) => { const c = S.lessons[id]?.confirmed.length || 0;
+  return c ? `<button type="button" class="lreset" id="lreset" data-c="${c}">${ic('trash', 'sm')}<span>Reset lesson</span></button>` : ''; };
+function wireLessonNav(id, what){
+  $app.querySelectorAll('.pn-btn').forEach(b => b.onclick = () => stepPhrase(id, +b.dataset.step));
+  const r = document.getElementById('lreset'); if (!r) return;
+  r.onclick = () => {
+    if (!r.classList.contains('armed')){
+      const c = +r.dataset.c;
+      r.classList.add('armed'); r.innerHTML = `${ic('trash', 'sm')}<span>Tap again to reset ${c} ${what}${c === 1 ? '' : 's'}</span>`;
+      clearTimeout(r._t); r._t = setTimeout(() => { if (r.isConnected){ r.classList.remove('armed'); r.innerHTML = `${ic('trash', 'sm')}<span>Reset lesson</span>`; } }, 4000);
+      return;
+    }
+    clearTimeout(r._t); resetLesson(id); toast(`Lesson reset. You're back on ${what} 1.`);
+  };
+}
+function resetLesson(id){
+  const st = S.lessons[id]; if (!st || isDone(id)) return;
+  st.confirmed = []; st.idx = 1; save(); show('lesson', id);
+}
+/* Restart a completed lesson: it is no longer complete, its confirmed phrases are cleared and it opens at phrase 1.
+   Other lessons are untouched. Like any unfinished lesson, it is the primary lesson if it comes first in the curriculum;
+   finishing it again takes her on to the next lesson she hasn't finished. A second tap confirms. */
+function restartInfo(id, what){
+  const L = byId[id], n = L.ex.length, p = CURRICULUM.find(l => l !== L && !isDone(l.id)) || null;
+  const first = !p || CURRICULUM.indexOf(L) < CURRICULUM.indexOf(p);
+  const role = first ? `Until you finish it again, it shows as in progress and is your primary curriculum lesson${p ? `; then you carry on with ${label(p.id)}` : ''}.`
+    : `Until you finish it again, it shows as in progress. ${label(p.id)} stays your primary curriculum lesson.`;
+  return `<b>Restart lesson</b> clears its ${n} confirmed ${what}s and opens it at ${what} 1. ${role} Your other lessons don't change.`;
+}
+const restartBtn = cls => `<button type="button" class="btn pale block restart ${cls || ''}" id="lrestart">${ic('retry', 'sm')}<span>Restart lesson</span></button>`;
+function wireRestart(id, what){
+  const r = document.getElementById('lrestart'); if (!r) return;
+  const idle = r.innerHTML;
+  r.onclick = () => {
+    if (!r.classList.contains('armed')){
+      r.classList.add('armed'); r.innerHTML = `${ic('retry', 'sm')}<span>Tap again to restart</span>`;
+      clearTimeout(r._t); r._t = setTimeout(() => { if (r.isConnected){ r.classList.remove('armed'); r.innerHTML = idle; } }, 4000);
+      return;
+    }
+    clearTimeout(r._t); restartLesson(id); toast(`Lesson restarted. You're on ${what} 1.`);
+  };
+}
+function restartLesson(id){
+  if (!isDone(id)) return;
+  S.completed = S.completed.filter(x => x !== id);
+  S.lessons[id] = { ...(S.lessons[id] || {}), idx: 1, confirmed: [] };
+  if (S.dismissed) S.dismissed = S.dismissed.filter(x => x !== id);
+  save(); show('lesson', id);
+}
+
+/* ---------- Speech (browser, free) ---------- */
+let arVoice = null, currentUtterance = null;
+// Prefer an Egyptian natural voice (Edge has "Microsoft Salma/Shakir Online (Natural) - Arabic (Egypt)").
+function pickVoice(v = speechSynthesis.getVoices()){
+  const ar = v.filter(x => /^ar/i.test(x.lang));
+  arVoice = ar.find(x => /ar-EG/i.test(x.lang) && /natural|online/i.test(x.name)) || ar.find(x => /ar-EG/i.test(x.lang))
+         || ar.find(x => /natural|online/i.test(x.name)) || ar[0] || null;
+  return arVoice;
+}
+// Voices load in the background; wait for them (up to 2 s) the first time.
+function loadVoices(){
+  return new Promise(res => {
+    const v = speechSynthesis.getVoices(); if (v.length) return res(v);
+    const done = () => res(speechSynthesis.getVoices());
+    speechSynthesis.addEventListener('voiceschanged', done, { once: true });
+    setTimeout(done, 2000);
+  });
+}
+if ('speechSynthesis' in window){ loadVoices().then(pickVoice); speechSynthesis.addEventListener('voiceschanged', () => pickVoice()); }
+
+/* Speak Arabic. msg(text) shows what happened on the card; without it, problems use an alert. */
+async function speak(text, rate = 0.85, msg){
+  wbwJob?.stop();                                              // Listen or Slowly while Word by word is playing
+  const say = msg || (t => t && toast(t));
+  if ('speechSynthesis' in window) pickVoice(await loadVoices());
+  if (!('speechSynthesis' in window) || !arVoice){
+    // Many phones and browsers have no Arabic voice: use Google's voice instead (same free key as the tutor).
+    if (localStorage.getItem('gemini_key')) return geminiSay(text, rate < 0.7, say);
+    return say('This browser has no Arabic voice. To hear the phrases, add your free Google key in <b>Settings → Google key</b>; Listen will then use Google\'s voice.');
+  }
+  if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); await new Promise(r => setTimeout(r, 80)); }
+  speechSynthesis.resume();                                   // un-sticks a paused speech queue
+  const u = currentUtterance = new SpeechSynthesisUtterance(text); // keep a reference so it isn't garbage-collected mid-speech
+  u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate;
+  let started = false;
+  u.onstart = () => { started = true; msg && msg(`Playing… <span class="muted">(${esc(arVoice.name)})</span>`); };
+  u.onend = () => { msg && msg(''); };
+  u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') say(`Audio couldn't play (${e.error}). Check your internet connection (Edge's natural voices are online) and try again.`); };
+  speechSynthesis.speak(u);
+  msg && msg('Starting audio…');
+  setTimeout(() => { if (!started && currentUtterance === u) say(`No sound started with the voice "${arVoice.name}". Check the volume and that this tab isn't muted, then tap again.`); }, 4000);
+}
+
+/* ---------- Word by word ----------
+   Speaks the phrase one word at a time: the Arabic word, then its English meaning. The word lights up in the phrase
+   and its meaning shows under the buttons. Meanings come from words.js. Tapping the button again stops it. */
+const HAS_WORDS = typeof WORD_MEANINGS !== 'undefined';
+let wbwJob = null, enVoice = null;
+function pickEnVoice(v = speechSynthesis.getVoices()){
+  const en = v.filter(x => /^en/i.test(x.lang));
+  return enVoice = en.find(x => /en-(GB|US)/i.test(x.lang) && /natural|online/i.test(x.name)) || en.find(x => /en-(GB|US)/i.test(x.lang)) || en[0] || null;
+}
+// The phrase with each word in its own span (the text itself is unchanged), so the word being spoken can light up.
+function arWords(ar){
+  if (!HAS_WORDS) return esc(ar);
+  let i = 0;
+  return ar.split(/(\s+)/).map(t => !t.trim() || !t.replace(AR_PUNCT, '').trim() ? esc(t) : `<span data-w="${i++}">${esc(t)}</span>`).join('');
+}
+function wordMeaning(tok){
+  const k = wordKey(tok);
+  if (!/[\u0600-\u06FF]/.test(k)) return { en: k, latin: true };                        // already English (IVIG, echo…)
+  if (/^[\u0660-\u0669]+$/.test(k)) return { en: k.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660) };   // ٣٩ → 39
+  return { en: WORD_MEANINGS[k] || '' };
+}
+// One utterance; resolves when it ends, fails or (as a safety net) takes far too long.
+function sayOnce(text, voice, rate){
+  return new Promise(res => {
+    if (!text || !voice) return res();
+    const u = currentUtterance = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = voice.lang; u.rate = rate;
+    const t = setTimeout(res, 5000 + text.length * 200);
+    u.onend = u.onerror = () => { clearTimeout(t); res(); };
+    speechSynthesis.speak(u);
+  });
+}
+const geminiWord = w => new Promise(res => geminiSay(w, false, t => { if (!t || !/^(Playing|Getting)/.test(t)) res(t); }));
+const wbwWait = ms => new Promise(r => setTimeout(r, ms));
+// On a phone the meaning box can sit below the screen: glide up just enough to show it, never pushing the phrase under the top bar.
+function wbwKeepInView(arEl, box){
+  if (!box) return;
+  const nav = document.getElementById('nav')?.getBoundingClientRect(), bottom = (nav && nav.top > innerHeight / 2 ? nav.top : innerHeight) - 12;
+  const need = box.getBoundingClientRect().bottom - bottom; if (need <= 0) return;
+  const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 0) + 8;
+  const by = Math.min(need, arEl.getBoundingClientRect().top - top);
+  if (by > 0) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+async function wordByWord(btn, arEl, out, onEnd){
+  if (wbwJob) return wbwJob.stop();                                                      // second tap stops it
+  const words = [...arEl.querySelectorAll('[data-w]')];
+  if (!words.length){ out.innerHTML = warn('Word by word could not load. Reload the page and try again.'); return onEnd?.(); }
+  const label = btn.querySelector('.tile-t, .m9-tile-t'), was = label?.textContent;
+  const job = wbwJob = { stopped: false, stop(){
+    if (job.stopped) return; job.stopped = true; if (wbwJob === job) wbwJob = null;
+    if ('speechSynthesis' in window) speechSynthesis.cancel(); sayJob?.stop();
+    words.forEach(w => w.classList.remove('on')); if (label) label.textContent = was;
+    if (out.querySelector('.wbw')) out.innerHTML = ''; onEnd?.(); } };
+  if (label) label.textContent = 'Stop';
+  if ('speechSynthesis' in window){ const v = await loadVoices(); pickVoice(v); pickEnVoice(v);
+    if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); await wbwWait(80); } speechSynthesis.resume(); }
+  const google = !arVoice && !!localStorage.getItem('gemini_key');
+  const tip = !arVoice && !google ? 'This browser has no Arabic voice, so only the English is spoken. Add your free Google key in <b>Settings → Google key</b> to hear the Arabic words too.'
+    : !enVoice ? 'This browser has no English voice, so the meanings are shown but not spoken.' : '';
+  for (let i = 0; i < words.length && !job.stopped; i++){
+    const tok = words[i].textContent, m = wordMeaning(tok);
+    words.forEach((w, j) => w.classList.toggle('on', j === i));
+    out.innerHTML = `<div class="wbw" aria-live="polite"><span class="wbw-n">Word ${i + 1} of ${words.length}</span><span class="wbw-ar" lang="ar" dir="rtl">${esc(tok.replace(AR_PUNCT, ''))}</span><span class="wbw-en${m.en ? '' : ' none'}">${m.en ? esc(m.en) : 'no single English word'}</span>${tip ? `<span class="wbw-note">${tip}</span>` : ''}</div>`;
+    wbwKeepInView(arEl, out.querySelector('.wbw'));
+    if (!m.latin){
+      if (arVoice) await sayOnce(tok.replace(AR_PUNCT, ''), arVoice, 0.8);
+      else if (google){ const err = await geminiWord(tok.replace(AR_PUNCT, '')); if (err && !job.stopped){ job.stop(); out.innerHTML = note('volume', err); return; } }
+      if (job.stopped) return;
+      await wbwWait(220);
+      if (job.stopped) return;
+    }
+    const spoken = m.en.replace(/\([^)]*\)/g, ' ').replace(/\s*\/\s*/g, ' or ').replace(/\s+/g, ' ').trim();
+    if (spoken && enVoice) await sayOnce(spoken, enVoice, 0.95);
+    if (job.stopped) return;
+    await wbwWait(450);
+  }
+  job.stop();
+}
+
+/* ---------- Tutor (Google Gemini Live) ----------
+   A live spoken conversation, like ChatGPT Voice: your microphone streams to Gemini and
+   its voice streams back. Uses your own Google AI Studio key, saved only in this browser. */
+const GEMINI_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const GEMINI_MODEL = 'models/gemini-3.8-live';
+let tutor = null;
+
+function tutorPrompt(L, ex){
+  return `You are a warm, patient Egyptian Arabic tutor in a live voice conversation. The learner is a female doctor working in an Egyptian hospital, a beginner. Explain in English; practise in Egyptian colloquial Arabic (Cairo dialect, not Modern Standard Arabic). Speak Arabic slowly and clearly.
+
+Current lesson: ${label(L.id)} — ${L.title}
+Scenario: ${L.scenario}
+Lesson expressions (use these EXACT phrases; do not invent other lesson phrases):
+${L.ex.map(e => `${e.n}. ${e.ar} | ${e.lat} | ${e.en}`).join('\n')}
+
+Focus now on expression ${ex.n}: ${ex.ar} (${ex.lat}) — "${ex.en}".
+Begin by greeting briefly, say this phrase slowly, and invite the learner to repeat it. Then help them practise: answer questions about meaning or pronunciation, give short gentle tips, and do a short role-play from the scenario using this and earlier phrases of the lesson.
+Keep each turn short (one to three sentences) and then let the learner speak. Never tell the learner the phrase or lesson is complete; they tap "Complete" in the app themselves when they feel ready.`;
+}
+
+function setStatus(msg){ const el = document.getElementById('tstatus'); if (el) el.innerHTML = msg; }
+/* Show transcripts: consecutive pieces from the same speaker join into one line. */
+function addText(who, text){
+  const log = document.getElementById('log'); if (!log || !text) return;
+  const last = log.lastElementChild;
+  if (last && last.dataset.who === who && !last.dataset.closed){ last.querySelector('span').textContent += text; }
+  else { log.insertAdjacentHTML('beforeend', `<p data-who="${who}"><span></span></p>`); log.lastElementChild.querySelector('span').textContent = text; }
+  log.scrollTop = 1e9;
+}
+function closeLine(){ const last = document.getElementById('log')?.lastElementChild; if (last) last.dataset.closed = '1'; }
+
+const b64ToBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+function bytesToB64(u8){ let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+
+/* Mic capture. The audio runs at the device's own rate (phones often can't use a custom rate) and is
+   converted here to the 16 kHz, 16-bit PCM Gemini expects, sent in ~100 ms chunks. */
+const WORKLET = `class Cap extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',Cap)`;
+// While the tutor is talking (and briefly after), the mic is not sent: on phones the loudspeaker leaks
+// into the mic, and Gemini would hear its own voice, think the learner interrupted, and stop talking.
+const tutorTalking = t => t.playing.size > 0 || performance.now() < (t.quietUntil || 0);
+async function startMic(t){
+  t.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  const ctx = t.inCtx, ratio = ctx.sampleRate / 16000;
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
+  const node = new AudioWorkletNode(ctx, 'cap');
+  let buf = [], n = 0;
+  node.port.onmessage = e => {
+    if (tutorTalking(t)){ buf = []; n = 0; return; }
+    buf.push(e.data); n += e.data.length;
+    if (n < 1600 * ratio) return;
+    const all = new Float32Array(n); let o = 0;
+    for (const f of buf){ all.set(f, o); o += f.length; }
+    buf = []; n = 0;
+    const pcm = new Int16Array(Math.floor(all.length / ratio));
+    for (let i = 0; i < pcm.length; i++){                         // average each window down to one 16 kHz sample
+      const a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio));
+      let s = 0; for (let j = a; j < b; j++) s += all[j];
+      pcm[i] = Math.max(-1, Math.min(1, s / (b - a))) * 0x7fff;
+    }
+    if (t.ws?.readyState === 1 && t.ready) t.ws.send(JSON.stringify({ realtimeInput: { audio: { data: bytesToB64(new Uint8Array(pcm.buffer)), mimeType: 'audio/pcm;rate=16000' } } }));
+  };
+  ctx.createMediaStreamSource(t.stream).connect(node);
+}
+
+/* Playback: Gemini sends 24 kHz 16-bit PCM; queue chunks back to back. */
+function playChunk(t, b64){
+  const bytes = b64ToBytes(b64), pcm = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
+  const audio = t.outCtx.createBuffer(1, pcm.length, 24000), ch = audio.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 0x8000;
+  if (t.outCtx.state !== 'running') t.outCtx.resume().catch(() => {});   // phones can pause audio when the mic switches on
+  const src = t.outCtx.createBufferSource(); src.buffer = audio; src.connect(t.outCtx.destination);
+  t.next = Math.max(t.next, t.outCtx.currentTime + 0.05);
+  src.start(t.next); t.next += audio.duration;
+  if (t === tutor && !t.playing.size) setStatus('Tutor is speaking…');
+  t.playing.add(src);
+  src.onended = () => {
+    t.playing.delete(src);
+    if (t === tutor && !t.playing.size){ t.quietUntil = performance.now() + 400; setStatus('<span class="live"></span> Your turn: speak now.'); }
+  };
+}
+function stopPlayback(t){ t.playing.forEach(s => { try { s.stop(); } catch {} }); t.playing.clear(); t.next = 0; }
+
+/* Listen/Slowly fallback when the browser has no Arabic voice: Gemini reads the exact phrase aloud.
+   Audio is kept in memory, so tapping the same button again plays instantly. */
+const sayCache = new Map();
+let sayJob = null;
+function geminiSay(text, slow, say){
+  sayJob?.stop();
+  const ctx = new AudioContext({ sampleRate: 24000 }); ctx.resume();
+  const job = sayJob = { next: 0, playing: new Set(), outCtx: ctx, chunks: [],
+    stop(){ clearTimeout(job.timer); stopPlayback(job); try { job.ws?.close(); } catch {} ctx.close().catch(() => {}); if (sayJob === job) sayJob = null; } };
+  const id = (slow ? 'slow|' : '') + text;
+  const doneAfterPlayback = () => { job.timer = setTimeout(() => { if (sayJob === job){ say(''); job.stop(); } }, Math.max(0, job.next - ctx.currentTime) * 1000 + 300); };
+  if (sayCache.has(id)){ sayCache.get(id).forEach(c => playChunk(job, c)); say('Playing… <span class="muted">(Google voice)</span>'); return doneAfterPlayback(); }
+
+  say('Getting Google\'s voice…');
+  const ws = job.ws = new WebSocket(GEMINI_WS + encodeURIComponent(localStorage.getItem('gemini_key')));
+  job.timer = setTimeout(() => { if (sayJob === job){ say('Google\'s voice did not answer. Check your internet connection and tap again.'); job.stop(); } }, 15000);
+  ws.onopen = () => ws.send(JSON.stringify({ setup: {
+    model: GEMINI_MODEL,
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
+    systemInstruction: { parts: [{ text: `You are a text-to-speech voice. You will be given one Egyptian Arabic phrase. Say exactly that phrase once, in natural Egyptian (Cairo) pronunciation${slow ? ', very slowly and clearly, with a short pause between words' : ', clearly at a gentle pace'}. Say nothing else: no greeting, no translation, no comment.` }] },
+  } }));
+  ws.onmessage = async e => {
+    const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
+    if (sayJob !== job) return;
+    if (m.setupComplete) return ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
+    const sc = m.serverContent; if (!sc) return;
+    for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data){
+      if (!job.chunks.length){ clearTimeout(job.timer); say('Playing… <span class="muted">(Google voice)</span>'); }
+      job.chunks.push(p.inlineData.data); playChunk(job, p.inlineData.data);
+    }
+    if (sc.turnComplete){ if (job.chunks.length) sayCache.set(id, job.chunks); ws.onclose = null; ws.close(); doneAfterPlayback(); }
+  };
+  ws.onclose = e => { if (sayJob === job && !job.chunks.length){ say(`Google's voice couldn't play${e.reason ? ` (${esc(e.reason)})` : ''}. Check your Google key in Settings → Google key.`); job.stop(); } };
+}
+
+async function startTutor(L, ex, prompt){
+  wbwJob?.stop();
+  const key = localStorage.getItem('gemini_key');
+  if (!key) return show('progress', null, { askKey: true });
+  stopTutor();
+  // One audio context at the device's own rate, created right on the tap so phones allow sound.
+  const ctx = new AudioContext(); ctx.resume();
+  const t = tutor = { ready: false, next: 0, playing: new Set(), outCtx: ctx, inCtx: ctx };
+  tutorBtn(true);
+  document.getElementById('tutorBox').hidden = false;
+  setStatus('Connecting…');
+  try { await startMic(t); }
+  catch (err){ setStatus(`<span style="color:var(--danger)">Microphone not available (${esc(err.message)}). Allow microphone access for this page, then try again.</span>`); return endTutorUI(); }
+  if (tutor !== t) return;
+
+  const ws = t.ws = new WebSocket(GEMINI_WS + encodeURIComponent(key));
+  ws.onopen = () => ws.send(JSON.stringify({ setup: {
+    model: GEMINI_MODEL,
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
+    systemInstruction: { parts: [{ text: prompt || tutorPrompt(L, ex) }] },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {},
+  } }));
+  ws.onmessage = async e => {
+    const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
+    if (m.setupComplete){
+      t.ready = true;
+      const cr = document.getElementById('composeRow'); if (cr) cr.hidden = false;   // typing works only while the conversation is live
+      setStatus('<span class="live"></span> Live: just talk. The tutor will start.');
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: 'Hi! I am ready to practise.' }] }], turnComplete: true } }));
+      return;
+    }
+    const sc = m.serverContent; if (!sc) return;
+    if (sc.interrupted) stopPlayback(t);                       // learner started talking: stop the tutor's audio
+    for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data) playChunk(t, p.inlineData.data);
+    if (sc.inputTranscription?.text) addText('me', sc.inputTranscription.text);
+    if (sc.outputTranscription?.text) addText('tutor', sc.outputTranscription.text);
+    if (sc.turnComplete) closeLine();
+  };
+  ws.onerror = () => {};
+  ws.onclose = e => {
+    if (tutor !== t) return;
+    const why = e.reason ? esc(e.reason) : (t.ready ? 'The conversation ended.' : 'Could not connect. Check your Google key in Settings → Google key.');
+    setStatus(`${t.ready ? '' : '<span style="color:var(--danger)">'}${why}${t.ready ? '' : '</span>'} Tap "Start talking" to begin again.`);
+    stopTutor(); endTutorUI(true);
+  };
+}
+
+function sendTyped(text){
+  if (!tutor?.ready) return;
+  closeLine(); addText('me', text); closeLine();
+  tutor.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
+}
+// The tutor button switches between Start and Stop (with a live dot) while a conversation runs.
+function tutorBtn(live){
+  const b = document.getElementById('tutorStart'); if (!b) return;
+  b.className = `btn block ${live ? 'live-btn' : 'pale'}`; b.setAttribute('aria-pressed', live);
+  b.innerHTML = live ? '<span class="live-dot" aria-hidden="true"></span><span>Stop talking with tutor</span>' : `${ic('mic')}<span>${b.dataset.label || 'Start talking with tutor'}</span>`;
+}
+function endTutorUI(keepLog){
+  tutorBtn(false);
+  const cr = document.getElementById('composeRow'); if (cr) cr.hidden = true;      // the transcript stays; typing hides until the next conversation
+  if (!keepLog){ const b = document.getElementById('tutorBox'); if (b) b.hidden = true; }
+}
+function stopTutor(){
+  const t = tutor; if (!t) return; tutor = null;
+  try { t.ws?.close(); } catch {}
+  t.stream?.getTracks().forEach(x => x.stop());
+  stopPlayback(t); t.outCtx?.close().catch(() => {});
+}
+
+/* ---------- Icons (inline line icons, no download needed) ---------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chart: '<path d="M3 21h18"/><path d="M6 17v-5"/><path d="M11 17V7"/><path d="M16 17v-8"/><path d="M21 17V4" opacity="0"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  slow: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18-4.5-4.5"/><path d="M12 6v1.5"/><path d="M6.3 8.3l1 1"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  words: '<path d="M3 7h5"/><path d="M11 7h4"/><path d="M18 7h3"/><path d="M3 12h8"/><path d="M14 12h7"/><path d="M5 18h14" stroke-width="3" opacity=".35"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  circle: '<circle cx="12" cy="12" r="9"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+  left: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
+  right: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  retry: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/>',
+  send: '<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  upload: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>',
+  download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+  phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/>',
+  cap: '<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  chevl: '<path d="m15 6-6 6 6 6"/>',
+  chevr: '<path d="m9 6 6 6-6 6"/>',
+  book: '<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
+  steth: '<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/>',
+  alert: '<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17v.01"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  playCircle: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  xmark: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  expand: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  collapse: '<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  chat: '<path d="M4 5h11v8H8.5L4 16.5z"/><path d="M15 9h5v8.5L16.5 15H10v-2"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  flame: '<path d="M12 21a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 0 0 7 7z"/>',
+  languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+};
+function ic(name, cls = ''){ return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+const note = (icon, html) => `<div class="note">${ic(icon)}<div>${html}</div></div>`;
+const warn = (html) => `<div class="warn">${ic('alert')}<div>${html}</div></div>`;
+
+let toastTimer;
+function toast(text){
+  const t = document.getElementById('toast');
+  t.innerHTML = ic('info') + `<span>${text}</span>`; t.hidden = false;
+  t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');     // replay the ease-in for each new message
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 6000);
+}
+
+/* ---------- Rendering ---------- */
+const $app = document.getElementById('app');
+// The top bar's height (--top-h), so things that stick under it (the Translator's audio player) sit right below it,
+// even when the phone uses larger text and the bar grows.
+try { const topBar = document.querySelector('.top'), setTopH = () => document.documentElement.style.setProperty('--top-h', topBar.offsetHeight + 'px');
+  setTopH(); new ResizeObserver(setTopH).observe(topBar); addEventListener('resize', setTopH); } catch {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function show(view, id, opts = {}){
+  stopTutor(); wbwJob?.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); sayJob?.stop();   // no sound carries on into the next page (the phone's voice or Google's)
+  document.getElementById('m9sheet')?.remove();                 // Module 09's first-open note never stays over another page
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view || (view.startsWith('tr') && b.dataset.v === 'tr') || ((view === 'lesson' || view === 'overview' || view.startsWith('m9') || view === 'hx') && b.dataset.v === 'dashboard')));
+  $app.classList.toggle('wide', view === 'dashboard');          // Home uses the wide two-column layout
+  document.body.classList.toggle('on-settings', view === 'progress');   // see .pgw in the styles
+  ({ dashboard, lesson, overview, search, progress, finished, ...(HAS_M9 ? M9_VIEWS : {}), ...(HAS_TR ? TR_VIEWS : {}) }[view])(id, opts);
+  renderAppBar();                                               // the install / iPhone banner follows the current progress
+  document.querySelector('.foot').classList.toggle('off', view !== 'progress');   // "Powered by" only on the Settings tab
+  // Next card of the same lesson, in the one-column layout: open at the "Phrase x of y" line, so the phrase and the
+  // Complete buttons are on screen without scrolling. Everything else opens at the top.
+  // Settings opened to add the key (from the tutor, Module 09 or the Translator): open at the Google key card.
+  const lp = view === 'lesson' && lastPage === view + '|' + (id || '') && !matchMedia('(min-width:1000px)').matches && $app.querySelector('.lprog');
+  const kc = view === 'progress' && opts.askKey && document.getElementById('keycard'), at = lp || kc;
+  window.scrollTo(0, at ? Math.max(0, at.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight - 12) : 0);
+  // Module 09 and History taking lessons in one column: their turn card is taller, so scroll on until the Complete buttons
+  // clear the bottom tab bar, but never past the top of the card itself.
+  if (view === 'lesson' && byId[id]?.module === 9 && !matchMedia('(min-width:1000px)').matches){
+    const btn = $app.querySelector('#ok, #toCur, #toOpen'), card = $app.querySelector('.m9-turncard'), nav = document.getElementById('nav');
+    if (btn && card){ const nr = nav.getBoundingClientRect(), bottom = nr.top > innerHeight / 2 ? nr.top : innerHeight;
+      const need = btn.getBoundingClientRect().bottom + 12 - bottom, room = card.getBoundingClientRect().top - document.querySelector('.top').offsetHeight - 8;
+      if (need > 0) window.scrollBy(0, Math.min(need, Math.max(0, room))); }
+  }
+  animatePage(view, id);
+}
+
+// Page transition. A new page (or another lesson) gets the full entrance with its cards in a cascade;
+// redrawing the same page, such as moving to the next phrase card, gets only a light ease on the main card.
+let lastPage = '', animTimer = 0;
+function animatePage(view, id){
+  const key = view + '|' + (id || ''), same = key === lastPage; lastPage = key;
+  $app.classList.remove('enter', 'enter-soft'); void $app.offsetWidth;            // restart the animation
+  // Take the class off once it has played, so things shown later (search filtering, opened modules) don't replay it.
+  clearTimeout(animTimer); animTimer = setTimeout(() => $app.classList.remove('enter', 'enter-soft'), 1100);
+  if (same) return $app.classList.add('enter-soft');
+  const BLOCKS = '.card, details.mod, .lintro, .pv-lh, .hd-row, .hd, .h-sec, .title, .ltitle, .m9-card, .m9-h1, .m9-caution, .m9-peds, .m9-modrow, .m9-term';
+  [...$app.querySelectorAll(BLOCKS)]
+    .filter(el => !el.parentElement.closest(BLOCKS))                            // animate outer blocks, not the parts inside them
+    .forEach((el, i) => { el.setAttribute('data-anim', ''); el.style.setProperty('--i', i); });
+  $app.classList.add('enter');
+}
+
+function dashboard(){
+  const p = primary();
+  if (!p) return finished();
+  const ps = status(p.id), pst = S.lessons[p.id];
+  // Where a lesson stands: current expression, confirmed count and the next phrase (straight from the curriculum).
+  const pos = l => { const s = S.lessons[l.id], idx = s ? s.idx : 1, conf = s ? s.confirmed : [], n = conf.length;
+    return { idx, n, ex: l.ex[idx - 1],
+      conf: n ? `<span class="conf">${ic('check')}${n} confirmed</span>` : `<span class="conf zero">0 confirmed</span>`,
+      segs: `<div class="segs" role="img" aria-label="${n} of ${l.ex.length} phrases confirmed. You are on phrase ${idx}." style="grid-template-columns:repeat(${l.ex.length},minmax(0,1fr))">` +
+        l.ex.map(e => `<span class="seg${conf.includes(e.n) ? ' done' : e.n === idx ? ' now' : ''}"></span>`).join('') + `</div>` }; };
+  const scen = s => s.replace(/\s*\(context: [^)]*\)\s*$/, '');            // the context is shown separately
+  const ctx = s => (s.match(/\(context: ([^)]*)\)\s*$/) || [])[1];
+  const code = id => label(id).replace(' ', ' · ');
+  const pp = pos(p);
+
+  // Left column: the curriculum lesson (always first), then other lessons in progress.
+  let a = `
+    <h2 class="sr">Continue learning</h2>
+    <article class="card hero"><div class="hero-grid">
+      <div class="hero-body">
+        <div>
+          <div class="lc-top"><span class="lc-pill">Primary curriculum lesson</span><span class="lc-code">${code(p.id)}</span></div>
+          <h3 class="lc-title">${esc(p.title)}</h3>
+          <p class="lc-scen">${esc(scen(p.scenario))}</p>
+        </div>
+        <div><div class="lc-prog"><b>Phrase ${pp.idx} of ${p.ex.length}</b>${pp.conf}</div>${pp.segs}</div>
+      </div>
+      <div class="pp"><span class="pp-k">Next phrase</span>
+        <div><p class="pp-ar" lang="ar" dir="rtl" style="font-size:${pp.ex.ar.length > 18 ? 34 : 46}px">${esc(pp.ex.ar)}</p><p class="pp-en">${esc(pp.ex.en)}</p></div></div>
+      <div class="hero-cta"><button class="btn primary block lg" onclick="startLesson('${p.id}');show('lesson','${p.id}')">${ic('playCircle')}${ps === 'in_progress' ? 'Resume curriculum lesson' : 'Start curriculum lesson'}</button></div>
+    </div></article>`;
+  if (HAS_M9) a += m9HomeCard();                                           // "Next in Pediatrics", straight under the curriculum lesson
+  const o = others().filter(l => !(S.dismissed || []).includes(l.id));    // cards she removed from Home stay hidden
+  if (o.length){
+    a += `<h2 class="hd" style="margin-top:8px">Other lessons in progress</h2>` + o.map(l => { const lp = pos(l), c = ctx(l.scenario); return `
+      <article class="card sub">
+        <div><div class="sc-top"><div class="sc-title">${label(l.id)} — ${esc(l.title)}</div><span class="sc-right"><span class="sc-tag">Secondary</span>
+          <button type="button" class="sc-x" data-dismiss="${l.id}" aria-label="Remove ${label(l.id)} from Home">${ic('xmark', 'sm')}</button></span></div>
+          <div class="sc-meta">${esc(MODULE_NAMES[l.module])}${c ? ` · ${esc(c)}` : ''}</div></div>
+        <div><div class="lc-prog"><span>Phrase ${lp.idx} of ${l.ex.length}</span>${lp.conf}</div>${lp.segs}</div>
+        <div class="sc-next">Next: <span class="ar" lang="ar" dir="rtl">${esc(lp.ex.ar)}</span></div>
+        <button class="btn pale block lg" onclick="show('lesson','${l.id}')">${ic('playCircle')}Resume lesson</button>
+      </article>`; }).join('');
+  }
+  // The progress totals live on Settings only.
+
+  // Right column: every module and lesson, with search and expand/collapse.
+  const stCls = { complete: 'c', in_progress: 'p', not_started: 'n' }, stText = { complete: 'Complete', in_progress: 'In progress', not_started: 'Not started' };
+  const b = `
+    <div>
+      <div class="hd-row"><h2 class="hd">All modules</h2><span class="hd-count">${MODULES.length} modules · ${N_LESSONS - N_HX} lessons${N_HX ? ` · ${hxItems().length} in History taking` : ''}</span></div>
+      <p class="mod-intro">Every lesson is listed with its own status. Search by lesson title or ID, or select View to preview a lesson without changing your progress.</p>
+    </div>
+    <div class="mod-tools">
+      <div class="msearch" role="search">${ic('search')}<label class="sr" for="modq">Search lesson titles or IDs</label>
+        <input type="text" id="modq" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search">
+        <button class="mclear" id="modclear" aria-label="Clear search" hidden>${ic('xmark', 'sm')}</button></div>
+      <button class="btn ghost" id="expandAll"></button>
+    </div>
+    <p class="mres" id="modres" aria-live="polite" hidden></p>
+    <div class="mods">` +
+    MODULES.map(m => {
+      if (HAS_M9 && m === 9) return m9HomeRow();                            // 36 lessons: the row opens the module page instead of expanding
+      const ls = CURRICULUM.filter(l => l.module === m), count = s => ls.filter(l => status(l.id) === s).length;
+      const parts = [`${count('complete')}/${ls.length} complete`, count('in_progress') && `${count('in_progress')} in progress`, count('not_started') && `${count('not_started')} not started`].filter(Boolean);
+      const mm = String(m).padStart(2, '0'), full = count('complete') === ls.length;   // every lesson in the module is complete
+      return `<details class="mod${count('complete') || count('in_progress') ? ' active' : ''}${full ? ' done' : ''}"><summary><span class="mod-num"${full ? ` aria-label="Module ${mm} complete"` : ''}>${full ? ic('check') : mm}</span>
+          <span class="grow"><span class="mod-h">Module ${mm}${full ? `<span class="mod-done">${ic('checkCircle', 'sm')}Module complete</span>` : ''}</span><span class="mod-name">${esc(MODULE_NAMES[m])}</span><span class="mod-count">${full ? `All ${ls.length} lessons complete` : parts.join(' · ')}</span></span>
+          <span class="dots" aria-hidden="true">${ls.map(l => `<span class="dot ${stCls[status(l.id)]}"></span>`).join('')}</span>
+          <span class="chev-box">${ic('chev', 'chev')}</span></summary><div class="list">` +
+        ls.map(l => { const st = status(l.id); return `<button class="lesson-row" data-q="${esc(l.title.toLowerCase())}" data-k="${l.id.toLowerCase().replace('_', '')}" onclick="show('overview','${l.id}')">
+          <svg class="st ${stCls[st]}" viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="9"/><path class="half" d="M12 3a9 9 0 0 1 0 18z"/><path class="tick" d="m8 12.5 2.8 2.8 5.4-5.7"/></svg>
+          <span class="grow"><span class="l-meta"><span>${code(l.id)}</span><span aria-hidden="true">·</span><span class="l-st ${stCls[st]}">${stText[st]}</span></span><span class="l-title">${esc(l.title)}</span></span>
+          <span class="view">${ic('eye')}View</span></button>`; }).join('') +
+        `</div></details>`;
+    }).join('') + `</div>
+    <div class="mnone" id="modnone" hidden><span class="ico">${ic('search')}</span>
+      <div><p style="margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere">No lessons match “<span id="modnoneq"></span>”</p>
+        <p style="margin:4px 0 0;font-size:14px;color:var(--ink-2)">Try part of a lesson title, or an ID such as M03 or L05.</p></div>
+      <button class="btn ghost" id="modnoneclear">Clear search</button></div>`;
+
+  $app.innerHTML = `<div class="layout home"><section class="col-a">${a}</section><section class="col-b">${b}</section></div>`;
+  // X on a secondary card: the first tap asks "Tap again to remove", the second (within 4 s) hides the card from Home.
+  // Only the card is hidden: the lesson keeps its progress and stays "In progress" in All modules.
+  $app.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => {
+    const id = b.dataset.dismiss;
+    if (!b.classList.contains('armed')){
+      b.classList.add('armed'); b.innerHTML = `${ic('xmark', 'sm')}<span>Tap again to remove</span>`; b.setAttribute('aria-label', `Tap again to remove ${label(id)} from Home`);
+      clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected){ b.classList.remove('armed'); b.innerHTML = ic('xmark', 'sm'); b.setAttribute('aria-label', `Remove ${label(id)} from Home`); } }, 4000);
+      return;
+    }
+    S.dismissed = [...new Set([...(S.dismissed || []), id])]; save(); show('dashboard');
+    toast(`${label(id)} removed from Home. Its progress is kept: open it from All modules to continue.`);
+  });
+  const colA = $app.querySelector('.col-a');                       // on wide screens the left column stays in view, if it fits
+  if (colA.offsetHeight < innerHeight - 120) colA.classList.add('stick');
+
+  // Module list: search filter and expand/collapse all
+  const mods = [...$app.querySelectorAll('details.mod')], eb = document.getElementById('expandAll');
+  const qIn = document.getElementById('modq');
+  const syncBtn = () => { const vis = mods.filter(d => !d.hidden), all = vis.length > 0 && vis.every(d => d.open);
+    eb.innerHTML = ic(all ? 'collapse' : 'expand', 'sm') + `<span>${all ? 'Collapse all' : 'Expand all'}</span>`; eb.disabled = !vis.length; };
+  mods.forEach(d => d.addEventListener('toggle', syncBtn));
+  // Opening a module: its lesson rows cascade in (skipped when the device asks for reduced motion).
+  mods.forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    [...d.querySelectorAll('.lesson-row:not([hidden])')].forEach((r, i) => r.style.setProperty('--i', i));
+    d.classList.remove('opening'); void d.offsetWidth; d.classList.add('opening');
+    clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('opening'), 700);
+  }));
+  eb.onclick = () => { const vis = mods.filter(d => !d.hidden), open = !vis.every(d => d.open); vis.forEach(d => d.open = open); syncBtn(); };
+  const runSearch = () => {
+    const shown = qIn.value.trim(), q = shown.toLowerCase(), qn = q.replace(/[^a-z0-9]/g, '');
+    let lessons = 0, modsHit = 0;
+    mods.forEach(d => {
+      let hit = 0;
+      d.querySelectorAll('.lesson-row').forEach(r => { const ok = !q || r.dataset.q.includes(q) || (!!qn && r.dataset.k.includes(qn)); r.hidden = !ok; hit += ok; });
+      d.hidden = !hit; d.open = !!q && hit > 0; lessons += hit; modsHit += hit > 0;
+    });
+    document.getElementById('modclear').hidden = !qIn.value;
+    const m9r = document.getElementById('m9row'); if (m9r) m9r.hidden = !!q;
+    const res = document.getElementById('modres');
+    res.hidden = !q || !modsHit;
+    res.textContent = `Showing ${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} in ${modsHit} ${modsHit === 1 ? 'module' : 'modules'} for “${shown}”`;
+    document.getElementById('modnone').hidden = !q || modsHit > 0;
+    document.getElementById('modnoneq').textContent = shown;
+    syncBtn();
+  };
+  const clearSearch = () => { qIn.value = ''; runSearch(); qIn.focus(); };
+  qIn.oninput = runSearch;
+  document.getElementById('modclear').onclick = clearSearch;
+  document.getElementById('modnoneclear').onclick = clearSearch;
+  syncBtn();
+}
+
+function lessonHeader(L, extra = ''){
+  const scen = L.scenario.replace(/\s*\(context: [^)]*\)\s*$/, ''), ctx = (L.scenario.match(/\(context: ([^)]*)\)\s*$/) || [])[1];
+  return `<div class="backrow">
+      <button class="btn ghost back" onclick="show('dashboard')">${ic('left', 'sm')}Home</button>
+      <span class="code-pill">${label(L.id).replace(' ', ' · ')}</span>
+    </div>
+    <div class="lhead">
+      <h1 class="ltitle">${esc(L.title)}</h1>
+      <div class="lmeta">${ic('pin')}<p>${esc(scen)}</p></div>
+      ${ctx ? `<span class="ctx-chip lctx">Context: ${esc(ctx)}</span>` : ''}
+      ${extra}
+    </div>`;
+}
+
+/* Lesson overview: opens first from the module list. Viewing it never changes progress. */
+const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+function overview(id){
+  if (HAS_M9 && byId[id].module === 9) return m9Preview(id);   // conversation lessons have their own preview (m9.js)
+  const L = byId[id], st = status(id), s = S.lessons[id], p = primary(), code = label(id);
+  const stLabel = { not_started: 'Not started', in_progress: 'In progress', complete: 'Complete' }[st];
+  const n = L.ex.length;
+  const conf = s ? s.confirmed : [], cur = st === 'in_progress' ? s.idx : 0;
+  const segs = `<div class="segs" role="img" aria-label="${conf.length} of ${n} phrases confirmed.${cur ? ` You are on phrase ${cur}.` : ''}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">` +
+    L.ex.map(e => `<span class="seg${conf.includes(e.n) ? ' done' : e.n === cur ? ' now' : ''}"></span>`).join('') + `</div>`;
+  const back = `<button class="btn ghost block back" onclick="show('dashboard')">${ic('left', 'sm')}Back to Home</button>`;
+  let next;
+  if (st === 'not_started'){
+    const ip = CURRICULUM.filter(l => status(l.id) === 'in_progress').length + 1;
+    const role = p === L ? `<b>${code} is your primary curriculum lesson.</b>`
+      : `It becomes your ${ORDINAL[ip - 1] || 'number ' + ip} in-progress lesson. <b>${label(p.id)} stays the primary curriculum lesson.</b>`;
+    next = `<div class="pv-ch"><h2 id="cont-h">Start this lesson</h2>
+      <p><b>Start lesson</b> begins ${code} at phrase 1 of ${n}, with nothing confirmed yet. ${role}</p></div>
+      <div class="pv-btns"><button class="btn primary block go-btn" id="ovGo" onclick="startLesson('${id}');show('lesson','${id}')">${ic('playCircle')}Start lesson</button>${back}</div>`;
+  } else if (st === 'in_progress'){
+    next = `<div class="pv-ch"><h2 id="cont-h">Continue this lesson</h2>${segs}
+      <p>You're on phrase ${s.idx} of ${n}, with ${s.confirmed.length} confirmed. ${p === L ? `<b>This is your primary curriculum lesson.</b>` : `<b>${label(p.id)} stays the primary curriculum lesson.</b>`}</p></div>
+      <div class="pv-btns"><button class="btn ${p === L ? 'primary' : 'pale'} block go-btn" id="ovGo" onclick="show('lesson','${id}')">${ic('playCircle')}${p === L ? 'Resume curriculum lesson' : 'Resume lesson'}</button>${back}</div>`;
+  } else {
+    next = `<div class="pv-ch"><h2 id="cont-h">Lesson complete</h2>${segs}<p>You confirmed all ${n} phrases. Tap any phrase to hear it again.</p>
+      <p class="restart-why">${restartInfo(id, 'phrase')}</p></div>
+      <div class="pv-btns">${restartBtn()}${back}</div>`;
+  }
+  const scen = L.scenario.replace(/\s*\(context: [^)]*\)\s*$/, ''), ctx = (L.scenario.match(/\(context: ([^)]*)\)\s*$/) || [])[1];
+  $app.classList.add('wide');
+  $app.innerHTML = `<div class="pvw">
+    <div class="lintro">
+      <div class="backrow"><button class="btn ghost back" onclick="show('dashboard')">${ic('left', 'sm')}Home</button><span class="code-pill">${code.replace(' ', ' · ')}</span></div>
+      <div class="lhead"><h1 class="ltitle">${esc(L.title)}</h1><p class="pv-mod">Module ${String(L.module).padStart(2, '0')} · ${esc(MODULE_NAMES[L.module])}</p></div>
+    </div>
+    <div class="pv">
+      <section class="card pv-scn" aria-labelledby="scn-h">
+        <div class="pv-scn-top">
+          <div class="pv-h"><span class="pv-ico">${ic('chat', 'sm')}</span><h2 id="scn-h">Scenario</h2></div>
+          <p class="pv-scen">${esc(scen)}</p>${ctx ? `<span class="ctx-chip">Context: ${esc(ctx)}</span>` : ''}
+        </div>
+        <div class="pv-stats">
+          <div><span>Phrases</span><b>${n}</b></div>
+          <div><span>Lesson status</span><span class="st-pill ${st}"><i aria-hidden="true"></i>${stLabel}</span></div>
+        </div>
+      </section>
+      <section class="pv-list" aria-labelledby="exprs-h">
+        <div class="pv-lh">
+          <div class="between wrap-row"><h2 id="exprs-h">All ${n} phrases</h2><span class="ctx-chip">${ic('eye', 'sm')}Preview only</span></div>
+          <p>The Arabic, pronunciation and English for each phrase, in lesson order. Looking at this page doesn't change your progress. Tap a phrase to hear it.</p>
+        </div>
+        <div class="card exprs-card"><ol class="exprs">` +
+          L.ex.map(e => { const done = conf.includes(e.n), now = !done && e.n === cur;
+            return `<li><button type="button" class="expr" data-n="${e.n}" aria-pressed="false">
+              <span class="num${done ? ' done' : now ? ' now' : ''}">${e.n}</span>
+              <span class="expr-t"><span class="expr-top"><span class="expr-ar" lang="ar" dir="rtl">${esc(e.ar)}</span>${done ? `<span class="chip-ok">${ic('check')}Confirmed</span>` : now ? '<span class="chip-now">Current</span>' : ''}</span>
+                <span class="expr-lat">${esc(e.lat)}</span><span class="expr-en">${esc(e.en)}</span></span>
+              <span class="spk" aria-hidden="true">${ic('volume')}</span></button></li>`; }).join('') +
+        `</ol></div>
+      </section>
+      <section class="card pv-cont" aria-labelledby="cont-h">${next}</section>
+    </div></div>`;
+
+  wireRestart(id, 'phrase');
+  // Tap an expression to hear it; its row stays highlighted while it plays.
+  const rows = [...$app.querySelectorAll('.expr')];
+  const lightRow = r => rows.forEach(x => { x.classList.toggle('on', x === r); x.setAttribute('aria-pressed', x === r); });
+  rows.forEach(r => r.onclick = () => {
+    const e = L.ex[+r.dataset.n - 1]; lightRow(r);
+    speak(e.ar, 0.85, t => { if (!t){ lightRow(null); return; } if (!/^(Playing|Starting|Getting)/.test(t)){ lightRow(null); toast(t); } });
+  });
+}
+
+// Shown above the next lesson. If that lesson finished its whole module, the module gets a green banner.
+function finishNote(doneId){
+  const m = byId[doneId].module, mm = String(m).padStart(2, '0');
+  if (CURRICULUM.filter(l => l.module === m).every(l => isDone(l.id)))
+    return `<div class="mod-banner">${ic('checkCircle')}<div><b>Module ${mm} complete: ${esc(MODULE_NAMES[m])}</b><span>Mabrouk! You finished all its lessons. Here's your next lesson.</span></div></div>`;
+  return note('spark', `<b>${esc(byId[doneId].title)}</b> (${label(doneId)}) complete! Here's your next lesson.`);
+}
+
+function lesson(id, opts){
+  const L = byId[id], st = status(id);
+  if (HAS_M9 && L.module === 9) return m9Lesson(id, opts);   // conversation lessons have their own pages (m9.js)
+
+  if (st === 'not_started') return overview(id);   // preview: does not change status
+  if (st === 'complete'){               // review only
+    $app.innerHTML = lessonHeader(L, `<div class="eyebrow" style="margin-top:10px">${ic('checkCircle', 'sm st-done')} Completed · tap a phrase to hear it</div>`) +
+      `<div class="card" style="padding:6px 16px">` +
+      L.ex.map(e => `<button class="result" onclick="speak(${esc(JSON.stringify(e.ar))})">
+        <span class="tag">${e.n}</span><span class="grow"><span class="ar" style="display:block">${esc(e.ar)}</span><b>${esc(e.lat)}</b> · <span class="muted">${esc(e.en)}</span></span>${ic('volume')}</button>`).join('') +
+      `</div><div class="card restart-card"><p class="restart-why">${restartInfo(id, 'phrase')}</p>${restartBtn()}</div>`;
+    wireRestart(id, 'phrase');
+    return;
+  }
+
+  const s = S.lessons[id], n = L.ex.length, v = viewOf(id, opts), ex = L.ex[v - 1];
+  const done = s.confirmed.includes(v), last = !done && s.confirmed.length === n - 1;   // confirming this one finishes the lesson
+  const block = finishBlock(L, s, v, 'phrase');                                       // last phrase, but others are still open
+  if (S.dismissed?.includes(id)){ S.dismissed = S.dismissed.filter(x => x !== id); save(); }   // opened again: its Home card returns
+  $app.classList.add('wide');                       // the lesson uses the wider page, like Home
+  $app.innerHTML = `<div class="lesson">
+    ${opts.justFinished ? finishNote(opts.justFinished) : ''}
+    <div class="lintro">
+      ${lessonHeader(L)}
+      <div class="lprog">
+        <div class="lc-prog"><b>Phrase ${v} of ${n}</b>${s.confirmed.length ? `<span class="conf">${ic('check')}${s.confirmed.length} confirmed</span>` : `<span class="conf zero">0 confirmed</span>`}</div>
+        <div class="segs" role="img" aria-label="${s.confirmed.length} of ${n} phrases confirmed. You are on phrase ${v}." style="grid-template-columns:repeat(${n},minmax(0,1fr))">${L.ex.map(e => `<span class="seg${s.confirmed.includes(e.n) ? ' done' : ''}${e.n === v ? ' now' : ''}"></span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <section class="card phrase" aria-labelledby="phrase-h">
+        <div class="phrase-text">
+          ${phraseNav(id, v, 'phrase', `<h2 class="badge" id="phrase-h">Phrase ${v}</h2>`)}
+          <div class="arabic${ex.ar.length > 18 ? ' long' : ''}" lang="ar" dir="rtl" id="phAr">${arWords(ex.ar)}</div>
+          <div class="latin">${esc(ex.lat)}</div>
+          <div class="english">${esc(ex.en)}</div>
+        </div>
+        <div class="tiles" role="group" aria-label="Audio practice">
+          <button type="button" class="tile lead" id="play"><span class="tile-ic">${ic('volume')}</span>Listen</button>
+          <button type="button" class="tile" id="slow"><span class="tile-ic">${ic('slow')}</span>Slowly</button>
+          <button type="button" class="tile" id="words" aria-pressed="false"><span class="tile-ic">${ic('words')}</span><span class="tile-t">Word by word</span></button>
+        </div>
+        <div id="heard"></div>
+      </section>
+
+      <div class="side">
+        <section class="card tutor-card" aria-labelledby="tutor-h">
+          <div class="tutor-head">
+            <span class="tutor-ico">${ic('headset')}</span>
+            <div class="grow"><h2 id="tutor-h" class="tutor-t">Practise with your tutor</h2>
+              <p class="tutor-d">Talk out loud about this phrase: say it, ask what it means, or role-play the scene. Stop whenever you like.</p></div>
+          </div>
+          <button type="button" class="btn pale block" id="tutorStart" aria-pressed="false"></button>
+          <div id="tutorBox" hidden>
+            <div class="log" id="log"></div>
+            <div id="tstatus" class="tstatus"></div>
+            <div class="compose" id="composeRow" hidden>
+              <input type="text" id="typed" placeholder="…or type a message" class="grow">
+              <button class="btn ghost" id="send" aria-label="Send message">${ic('send')}</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          ${done ? `<div class="pdone">${ic('checkCircle', 'sm')}<span>You confirmed this phrase</span></div>
+          <button class="btn primary block go" id="toCur">Continue at phrase ${s.idx}${ic('right')}</button>`
+          : block ? `<button class="btn primary block go" id="ok" disabled aria-describedby="whyBlock">Complete & next lesson${ic('check')}</button>
+          <div class="lblock" id="whyBlock">${ic('info', 'sm')}<span>${block.why}</span></div>
+          <button class="btn pale block" id="toOpen">${ic('left', 'sm')}Go to phrase ${block.first}</button>`
+          : `<button class="btn primary block go" id="ok">${last ? 'Complete & next lesson' : 'Complete & next card'}${ic(last ? 'check' : 'right')}</button>
+          <button class="btn ghost block again" id="again">${ic('retry', 'sm')}Not complete — practise again</button>
+          <div id="againMsg"></div>
+          <div class="hint">${ic('info', 'sm')}<span>Tap Complete when <i>you</i> feel ready. It's your own confirmation, not a pronunciation score.</span></div>`}
+          ${resetBtn(id, 'phrase')}
+        </div>
+      </div>
+    </div></div>`;
+
+  const heard = document.getElementById('heard');
+  // A tile stays highlighted while its audio plays (or while listening), and clears when it ends or fails.
+  const tiles = { play: document.getElementById('play'), slow: document.getElementById('slow'), words: document.getElementById('words') };
+  let lit = null, litTimer = 0;
+  const light = k => { Object.entries(tiles).forEach(([key, b]) => { b.classList.toggle('on', key === k); b.setAttribute('aria-pressed', key === k); });
+    lit = k; clearTimeout(litTimer); if (k && k !== 'words') litTimer = setTimeout(() => light(null), 20000); };
+  const audioMsg = t => { heard.innerHTML = t ? note('volume', t) : ''; if (!t || !/^(Playing|Starting|Getting)/.test(t)) light(null); };
+  tiles.play.onclick = () => { light('play'); speak(ex.ar, 0.85, audioMsg); };
+  tiles.slow.onclick = () => { light('slow'); speak(ex.ar, 0.55, audioMsg); };
+  tiles.words.onclick = () => { if (lit !== 'words') light('words'); wordByWord(tiles.words, document.getElementById('phAr'), heard, () => { if (lit === 'words') light(null); }); };
+  tutorBtn(false);
+  document.getElementById('tutorStart').onclick = () => {
+    if (tutor){ stopTutor(); setStatus('Conversation ended.'); endTutorUI(true); } else startTutor(L, ex);
+  };
+  const typed = document.getElementById('typed');
+  const send = () => { const t = typed.value.trim(); if (t && tutor?.ready){ typed.value = ''; sendTyped(t); } };
+  document.getElementById('send').onclick = send;
+  typed.onkeydown = e => { if (e.key === 'Enter') send(); };
+  wireLessonNav(id, 'phrase');
+  if (done){ document.getElementById('toCur').onclick = () => show('lesson', id); return; }
+  if (block){ document.getElementById('toOpen').onclick = () => stepPhrase(id, block.first); return; }
+  document.getElementById('ok').onclick = e => { e.currentTarget.disabled = true; confirmExpression(id, v); };
+  document.getElementById('again').onclick = () => {
+    document.getElementById('againMsg').innerHTML = note('retry', 'No problem, nothing has changed. Listen again, say it slowly a few times, or talk it through with the tutor.');
+  };
+}
+
+function search(){
+  $app.innerHTML = `<h1 class="ltitle">Search phrases</h1>
+    <div class="card">
+      <div class="searchbox">${ic('search')}<input type="text" id="q" placeholder="Search all phrases…" aria-label="Search phrases in Arabic, pronunciation or English" autofocus>
+        <button type="button" class="mclear sclear" id="qclear" aria-label="Clear search" hidden>${ic('xmark')}</button></div>
+      <div id="res" class="small muted" style="margin-top:12px"></div>
+    </div>`;
+  const q = document.getElementById('q'), res = document.getElementById('res');
+  const norm = s => s.toLowerCase().replace(/[ً-ْ'’]/g, '')
+    .replace(/oea/g, 'ea').replace(/colour/g, 'color').replace(/labour/g, 'labor').replace(/anaem/g, 'anem').replace(/haem/g, 'hem').replace(/paed/g, 'ped').replace(/oedem/g, 'edem').replace(/litre/g, 'liter');   // diarrhoea = diarrhea, colour = color …
+  // Common searches shown while the box is empty. Each one matches phrases in the curriculum (checked in regression.js).
+  const COMMON = { 'Everyday': ['hello', 'good morning', 'how are you', 'thank you', 'please', 'sorry', 'where is', 'how much', 'today', 'wait', 'understand', 'repeat', 'slowly'],
+    'At the hospital': ['doctor', 'nurse', 'patient', 'pain', 'medicine', 'blood', 'pressure', 'temperature', 'fever', 'test', 'results', 'head', 'stomach', 'x-ray', 'emergency'],
+    ...(HAS_M9 ? { 'Pediatrics': ['baby', 'child', 'my son', 'daughter', 'feeding', 'diaper', 'weight', 'vaccine', 'cough', 'vomiting', 'diarrhea', 'rash', 'asthma', 'inhaler', 'seizure'] } : {}),
+    ...(HAS_M9 && typeof HXL !== 'undefined' && HXL.length ? { 'History taking': ['complaint', 'convulsions', 'urine', 'stool', 'abdomen', 'breathless', 'phlegm', 'swollen', 'constipation', 'jaundice', 'bleeding', 'pregnant', 'operation', 'siblings', 'relatives'] } : {}) };
+  const chips = () => `<p class="chips-intro">Type Arabic, pronunciation or English to search all ${N_PHRASES} phrases, or tap a common word:</p>` +
+    Object.entries(COMMON).map(([g, ws]) => `<div class="chip-group"><b>${g}</b><div class="chips">${ws.map(w => `<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`).join('');
+  let hits = [];
+  res.innerHTML = chips();
+  // X clears the search and goes back to the common words (without opening the keyboard).
+  const qclear = document.getElementById('qclear');
+  qclear.onclick = () => { q.value = ''; q.oninput(); q.blur(); window.scrollTo(0, 0); };
+  q.oninput = () => {
+    const t = norm(q.value.trim());
+    qclear.hidden = !q.value;
+    if (!t){ res.innerHTML = chips(); return; }
+    hits = [];
+    for (const L of CURRICULUM) for (const e of L.ex) if ([e.ar, e.lat, e.en].some(x => norm(x).includes(t))) hits.push([L, e]);
+    // Each match: Listen and Slowly play it here; the rest opens the lesson overview (viewing never changes progress).
+    const vocab = HAS_M9 ? m9SearchVocab(t, norm) + hxSearchGloss(t, norm) : '';   // Module 09 vocabulary and the History taking glossary are their own result types
+    res.innerHTML = vocab + (hits.length ? `<div style="margin-bottom:6px">${hits.length} match${hits.length === 1 ? '' : 'es'}${hits.length > 60 ? ' (showing 60)' : ''}</div>` +
+      hits.slice(0, 60).map(([L, e], i) => `<div class="result">
+        <button class="r-open" data-i="${i}" aria-label="Open ${label(L.id)} overview: ${esc(e.en)}"><span class="ar" lang="ar" style="display:block">${esc(e.ar)}</span><b>${esc(e.lat)}</b> · ${esc(e.en)}
+          <span style="display:block;margin-top:6px">${HAS_M9 ? m9SearchWho(L, e) : ''}<span class="tag">${label(L.id)} · ${e.n}</span></span></button>
+        <span class="r-play"><button class="btn pale sm" data-i="${i}" data-rate="0.85" aria-label="Listen">${ic('volume', 'sm')}<span>Listen</span></button>
+          <button class="btn ghost sm" data-i="${i}" data-rate="0.55" aria-label="Listen slowly">${ic('slow', 'sm')}<span>Slowly</span></button></span></div>`).join('')
+      : vocab ? '' : `<p class="chips-intro"><b>No matches for “${esc(q.value.trim())}”.</b></p>` + chips());
+  };
+  res.onclick = e => {
+    const c = e.target.closest('button[data-w]'); if (c){ q.value = c.dataset.w; q.oninput(); return; }
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const [L, ex] = hits[+b.dataset.i];
+    if (b.dataset.rate) speak(ex.ar, +b.dataset.rate); else show('overview', L.id);
+  };
+}
+
+/* Ask Google whether a key works: a list of models (it uses none of the free limit). Returns { ok } when it works,
+   { bad, why } when Google refuses the key, and {} when it can't be checked right now (offline, or Google busy). */
+async function checkKey(k){
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });   // the key goes in a header, never in a URL
+    if (r.ok) return { ok: true };
+    if (![400, 401, 403].includes(r.status)) return {};
+    let why = ''; try { why = String((await r.json())?.error?.message || '').replace(/\s+/g, ' ').slice(0, 120); } catch {}
+    return { bad: true, why };
+  } catch { return {}; }
+}
+// Settings cards that fold away (closed to start). Which ones are open is kept while the app is open.
+const FOLD = {};
+const foldHead = (id, icon, title, sub) => `<summary><span class="tutor-ico green">${ic(icon)}</span>
+  <span class="grow"><h2 id="${id}">${title}</h2><span class="pfold-s">${sub}</span></span><span class="chev-box">${ic('chev')}</span></summary>`;
+function progress(_, opts){
+  const ip = CURRICULUM.filter(l => status(l.id) === 'in_progress').length, d = S.completed.length;
+  const hasKey = !!localStorage.getItem('gemini_key');
+  const ph = confirmedCount();
+  const modRows = MODULES.map(m => {
+    const ls = CURRICULUM.filter(l => l.module === m && !l.hx), c = ls.filter(l => isDone(l.id)).length, p = ls.filter(l => status(l.id) === 'in_progress').length;   // history sheets have their own row (hxSettingsRow)
+    const mm = String(m).padStart(2, '0'), full = c === ls.length;
+    return `<div class="mrow${full ? ' done' : ''}"><span class="mnum${full ? ' done' : c || p ? ' active' : ''}"${full ? ` aria-label="Module ${mm} complete"` : ''}>${full ? ic('check') : mm}</span>
+      <div class="mrow-b"><div class="mrow-t"><span class="mrow-n">${esc(MODULE_NAMES[m])}</span>
+        <span class="mrow-c">${p ? `<span class="mrow-p">${p} in progress</span>` : ''}${full ? `<span class="conf">${ic('check')}Complete</span>` : `<span>${c}/${ls.length}</span>`}</span></div>
+        ${HAS_M9 && m === 9 ? m9SettingsBar(c, p) : `<div class="bar8" role="img" aria-label="${c} of ${ls.length} lessons complete${p ? `, ${p} in progress` : ''}">${ls.map(l => `<span class="${isDone(l.id) ? 'c' : status(l.id) === 'in_progress' ? 'p' : ''}"></span>`).join('')}</div>`}</div></div>`; }).join('') + (HAS_M9 && typeof hxSettingsRow === 'function' ? hxSettingsRow() : '');
+  $app.classList.add('wide');
+  $app.innerHTML = `<div class="pgw">
+    <h1 class="ltitle">Settings</h1>
+    <div class="pg"><div class="pg-col">
+      <section class="card ov o1" aria-label="Lesson totals">
+        <div class="ov-top"><span class="ov-k">Lessons</span><span class="ov-pct">${Math.round(d * 100 / N_LESSONS)}%</span></div>
+        <div class="ov-main"><b>${d}</b><small>/ ${N_LESSONS}</small><span>lessons complete</span></div>
+        <div class="ov-bar" role="img" aria-label="${d} of ${N_LESSONS} lessons complete, ${ip} in progress">${d ? `<i class="c" style="width:max(8px,${d * 100 / N_LESSONS}%)"></i>` : ''}${ip ? `<i class="p" style="width:max(8px,${ip * 100 / N_LESSONS}%)"></i>` : ''}</div>
+        <div class="ov-row">
+          <div class="ov-it"><b>${ip}</b><span><i aria-hidden="true"></i>In progress</span></div>
+          <div class="ov-it"><b>${N_LESSONS - d - ip}</b><span><i class="n" aria-hidden="true"></i>Not started</span></div>
+        </div>
+      </section>
+
+      <section class="card pcard o2" aria-labelledby="mods-h">
+        <div class="between wrap-row"><h2 id="mods-h">Modules</h2><span class="conf">${ic('check')}${ph} ${ph === 1 ? 'phrase' : 'phrases'} confirmed</span></div>
+        <div>${modRows}</div>
+        <div class="pfoot">${ic('info', 'sm')}<p>A phrase counts as complete when you confirm it yourself. The app doesn't score your pronunciation.</p></div>
+      </section>
+
+      <section class="card pcard o6" id="installCard" aria-labelledby="a2hs-h"${isInstalled() ? ' hidden' : ''}>
+        <div class="tutor-head"><span class="tutor-ico green">${ic('phone')}</span>
+          <div class="grow"><h2 id="a2hs-h">Add to Home Screen</h2><p class="pdesc">Put the academy on your phone's home screen. It then opens full screen, like an app.</p></div></div>
+        <button class="btn primary" id="installBtn"${installPrompt ? '' : ' hidden'}>${ic('download', 'sm')}Add to Home Screen</button>
+        <div class="howto">
+          <div class="tint${isIOS ? ' first' : ''}"><b>iPhone or iPad</b><p>In Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>
+            <div class="ios-warn">${ic('alert', 'sm')}<p><b>Important:</b> on iPhone and iPad the Home Screen icon keeps its own progress, separate from Safari. If you've already started in Safari, first tap <b>Save backup file</b> (in Daily backup on this page). Then open the new icon, go to Settings and tap <b>Load backup file</b>.</p></div></div>
+          <div class="tint"><b>Android</b><p>In Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pg-col">
+      <section class="card pcard o3" id="keycard" aria-labelledby="tutor-h">
+        <div class="tutor-head"><span class="tutor-ico">${ic('key')}</span>
+          <div class="grow"><div class="between wrap-row"><h2 id="tutor-h">Google key</h2>${hasKey ? `<span class="chip-ok">${ic('check')}Key saved</span>` : `<span class="tag">No key yet</span>`}</div>
+            <p class="pdesc">The voice tutor and the Translator use Google Gemini. They need a free Google AI Studio key, saved only in this browser. Google's free tier has usage limits. If this browser has no Arabic voice, Listen and Slowly also use this key to play Google's voice.</p></div></div>
+        ${opts?.askKey ? note('info', opts.askKey === 'tr' ? 'Add your Google key to translate recordings. Everything else in the app works without it.' : 'Add your Google key to start talking with the tutor. Everything else in the app works without it.') : ''}
+        ${hasKey ? '' : `<div><a class="btn pale block" id="getKey" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${ic('external', 'sm')}Get a free Google key</a>
+          <p class="pdesc" style="margin-top:8px;text-align:center">Opens Google AI Studio in a new tab. Sign in, tap <b>Create API key</b>, copy it, then come back and paste it below.</p></div>`}
+        <div class="keyrow"><label class="sr" for="key">Google key</label><input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="${hasKey ? 'Enter a new key to replace the saved one' : 'Paste your Google key'}">
+          <button class="btn primary" id="saveKey" disabled>${ic('check', 'sm')}Save</button></div>
+        <div id="keyMsg" role="status"></div>
+      </section>
+
+      <details class="card pfold o5" id="moveCard" aria-labelledby="move-h"${FOLD.moveCard ? ' open' : ''}>
+        ${foldHead('move-h', 'send', 'Move to another device', 'Backup file or progress text')}
+        <div class="pfold-in"><p class="pdesc">Your progress saves automatically in this browser. The easiest way to move it is <b>Save backup file</b> here, then <b>Load backup file</b> on the other device. You can also copy it as text.</p>
+        <details class="adv" id="stateBox"><summary>${ic('chev', 'chev')}<span>Show progress text</span></summary>
+          <div class="adv-in">
+            <label class="sr" for="state">Progress text</label>
+            <textarea id="state" class="code" spellcheck="false" autocomplete="off">ACADEMY_STATE_V9\n${esc(JSON.stringify(S))}</textarea>
+            <div class="row">
+              <button class="btn pale" id="copyState">${ic('copy', 'sm')}Copy</button>
+              <button class="btn ghost" id="importState">${ic('upload', 'sm')}Load pasted progress</button>
+            </div>
+            <div id="stateMsg"></div>
+          </div>
+        </details>
+        <div class="reset-row"><p class="pdesc">Start again from lesson 1. This erases all progress in this browser.</p>
+          <button class="btn danger" id="reset">${ic('trash', 'sm')}Start over</button></div>
+      </div></details>
+
+      <details class="card pfold o4" id="backupCard" aria-labelledby="backup-h"${FOLD.backupCard ? ' open' : ''}>
+        ${foldHead('backup-h', 'clock', 'Daily backup', (() => { const b = backups()[0]; if (!b) return 'No backup yet'; const t = new Date(b.at);
+          return 'Last saved ' + esc(t.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + t.toTimeString().slice(0, 5)); })())}
+        <div class="pfold-in"><p class="pdesc">A copy of your progress${HAS_TR ? ' and your Translator transcripts and results' : ''} is saved in this browser every day at 23:00, and the last 7 are kept. If the app is closed at 23:00, the copy is made the next time you open it. Clearing this browser's data also erases these copies, so it's a good idea to save a backup file from time to time as well${HAS_TR ? ' (it also keeps the recordings\' audio)' : ''}.</p>
+        ${(() => { const list = backups();
+          if (!list.length) return `<p class="pdesc">No daily backup yet. The first one is saved at 23:00 after you start a lesson.</p>`;
+          const row = (b, i) => { const t = new Date(b.at);      // when the copy was actually made
+            const when = t.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + t.toTimeString().slice(0, 5);
+            const bp = Object.values(b.state.lessons || {}).reduce((a, x) => a + x.confirmed.length, 0);
+            return `<div class="tint bk-row" data-slot="${esc(b.slot)}"><div><b>Saved ${esc(when)}</b><span>${(b.state.completed || []).length}/${N_LESSONS} lessons complete · ${bp} ${bp === 1 ? 'phrase' : 'phrases'} confirmed<i class="bk-tr"></i></span></div>
+              <button class="btn ghost again" data-bk="${i}">${ic('retry', 'sm')}Restore</button></div>`; };
+          // The newest backup is always shown; older ones fold away until asked for.
+          const older = list.length - 1;
+          return `<div class="bk-list">${row(list[0], 0)}</div>` + (older ? `<details class="adv bk-more" id="bkMore"><summary>${ic('chev', 'chev')}<span>Show ${older} older ${older === 1 ? 'backup' : 'backups'}</span></summary>
+            <div class="adv-in"><div class="bk-list">${list.slice(1).map((b, i) => row(b, i + 1)).join('')}</div></div></details>` : ''); })()}
+        <div class="row pair">
+          <button class="btn pale" id="saveFile">${ic('download', 'sm')}Save backup file</button>
+          <label class="btn ghost" for="loadFile">${ic('upload', 'sm')}Load backup file</label>
+          <input type="file" id="loadFile" accept=".txt,.json,text/plain,application/json" hidden>
+        </div>
+        <div id="bkMsg"></div>
+      </div></details>
+    </div></div></div>`;
+  ['moveCard', 'backupCard'].forEach(id => { const d = document.getElementById(id); d.addEventListener('toggle', e => { if (e.target === d) FOLD[id] = d.open; }); });
+  // Each daily row also says how many Translator recordings that day's copy holds.
+  if (HAS_TR) trBackups().then(list => document.querySelectorAll('.bk-row[data-slot]').forEach(r => { const t = list.find(x => x.slot === r.dataset.slot), i = r.querySelector('.bk-tr');
+    if (t && i && t.recs.length) i.textContent = ` · ${t.recs.length} Translator ${t.recs.length === 1 ? 'recording' : 'recordings'}`; })).catch(() => {});
+  const bkMore = document.getElementById('bkMore');      // the fold's label follows its state
+  if (bkMore) bkMore.addEventListener('toggle', () => { const s = bkMore.querySelector('summary span'), n = backups().length - 1;
+    s.textContent = bkMore.open ? `Hide older ${n === 1 ? 'backup' : 'backups'}` : `Show ${n} older ${n === 1 ? 'backup' : 'backups'}`; });
+  const keyIn = document.getElementById('key'), saveKey = document.getElementById('saveKey'), keyMsg = h => document.getElementById('keyMsg').innerHTML = h;
+  keyIn.oninput = () => { saveKey.disabled = !keyIn.value.trim(); keyMsg(''); };
+  keyIn.onkeydown = e => { if (e.key === 'Enter' && !saveKey.disabled) saveKey.click(); };
+  const stateMsg = h => document.getElementById('stateMsg').innerHTML = h;
+  // Save checks the key with Google first (this uses none of the free limit). A key Google refuses is not saved;
+  // if it can't be checked right now (no connection, Google busy), it is saved and checked the first time it is used.
+  saveKey.onclick = async () => {
+    const v = keyIn.value.trim(); if (!v) return;
+    saveKey.disabled = true; keyIn.disabled = true; saveKey.innerHTML = `${ic('clock', 'sm')}Checking…`; keyMsg('');
+    const res = await checkKey(v);
+    if (!document.getElementById('keycard')) return;                // she left Settings while it was checking
+    if (res.bad){ keyIn.disabled = false; saveKey.disabled = false; saveKey.innerHTML = `${ic('check', 'sm')}Save`;
+      return keyMsg(warn(`<b>Google didn't accept this key.</b> Check that you copied all of it, then try again.${res.why ? ` <span class="small">(Google said: ${esc(res.why)})</span>` : ''}${hasKey ? ' Your saved key hasn\'t changed.' : ''}`)); }
+    localStorage.setItem('gemini_key', v); localStorage.removeItem('anthropic_key'); progress();
+    toast(res.ok ? 'Key checked and saved. The tutor and the Translator are ready.' : 'Key saved. It couldn\'t be checked right now, so it will be checked the first time you use it.');
+  };
+  document.getElementById('copyState').onclick = e => {
+    const b = e.currentTarget, ta = document.getElementById('state');
+    navigator.clipboard.writeText(ta.value).then(() => b.innerHTML = ic('check', 'sm') + 'Copied', () => { ta.select(); toast('Press Ctrl+C to copy the selected text.'); });
+  };
+  document.getElementById('importState').onclick = () => {
+    const st = parseSnapshot(document.getElementById('state').value);
+    if (!st) return stateMsg(warn("That text isn't a valid progress snapshot. Nothing was changed."));
+    S = st; save(); show('dashboard'); toast('Progress loaded.');
+  };
+
+  // Backups: restore a daily copy (tap twice), or save / load a backup file.
+  const bkMsg = h => document.getElementById('bkMsg').innerHTML = h;
+  document.querySelectorAll('[data-bk]').forEach(b => b.onclick = async () => {
+    const bk = backups()[+b.dataset.bk], when = b.closest('.bk-row').querySelector('b').textContent.replace(/^Saved /, '');
+    if (!await confirmModal({ title: 'Restore this backup?', text: `Your progress goes back to how it was on ${esc(when)}. Anything you did after that is replaced.${HAS_TR ? ' Translator recordings deleted since then come back; the others stay as they are.' : ''}`, yes: 'Yes, restore', icon: 'retry' })) return;
+    const st = parseSnapshot(snapshotText(bk.state));
+    if (!st) return bkMsg(warn("That backup couldn't be read. Nothing was changed."));
+    S = st; save();
+    let tr = null; if (HAS_TR){ try { const t = (await trBackups()).find(x => x.slot === bk.slot); if (t) tr = await trRestore(t.recs); } catch {} }
+    show('dashboard'); toast(`Progress restored from the daily backup.${tr?.added ? ` ${tr.added} Translator ${tr.added === 1 ? 'recording' : 'recordings'} brought back.` : ''}`);
+  });
+  // One backup file: the progress, plus every Translator recording with its audio. Without recordings it is the same
+  // progress-only text file as before. Loading reads both kinds, and a Translator-only file from the test page.
+  document.getElementById('saveFile').onclick = async () => {
+    const b = document.getElementById('saveFile');
+    let tr = null; if (HAS_TR){ try { if ((await trAll()).length){ b.disabled = true; bkMsg(note('clock', 'Preparing the backup file…')); tr = await trBuildBackup(); } } catch { tr = null; } b.disabled = false; }
+    const text = tr ? JSON.stringify({ kind: 'egyptian-academy-backup', version: 10, savedAt: new Date().toISOString(), progress: S, translator: tr }) : snapshotText(S);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: tr ? 'application/json' : 'text/plain' }));
+    a.download = `egyptian-arabic-academy-backup-${dayKey(new Date())}.${tr ? 'json' : 'txt'}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    bkMsg(note('check', `Your backup file is downloading${tr ? ` (your progress and ${tr.recordings.length} Translator ${tr.recordings.length === 1 ? 'recording' : 'recordings'} with audio)` : ''}. Keep it somewhere safe, for example email it to yourself. To use it, tap <b>Load backup file</b>.`));
+  };
+  document.getElementById('loadFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const text = await f.text(); e.target.value = '';
+    let obj = null; try { obj = JSON.parse(text); } catch {}
+    let st = null, recs = null;
+    if (obj && obj.kind === 'egyptian-academy-backup'){                // one file: progress + Translator recordings
+      st = parseSnapshot(snapshotText(obj.progress)); recs = obj.translator?.recordings || [];
+      if (!st) return bkMsg(warn("That backup file couldn't be read. Nothing was changed.")); }
+    else if (obj && obj.kind === 'egyptian-academy-translator-backup'){  // Translator recordings only: the progress is left alone
+      if (!HAS_TR) return bkMsg(warn("That file is a Translator backup. Nothing was changed."));
+      const r = await trRestore(obj.recordings); return bkMsg(note('check', `Translator backup loaded: ${r.added} ${r.added === 1 ? 'recording' : 'recordings'} added${r.skipped ? `, ${r.skipped} already here` : ''}. Your progress wasn't changed.`)); }
+    else { st = parseSnapshot(text); if (!st) return bkMsg(warn("That file isn't an Egyptian Arabic Academy backup. Nothing was changed.")); }
+    S = st; save();
+    let r = null; if (recs && HAS_TR){ try { r = await trRestore(recs); } catch {} }
+    show('dashboard'); toast(`Progress loaded from the backup file.${r?.added ? ` ${r.added} Translator ${r.added === 1 ? 'recording' : 'recordings'} added.` : ''}`);
+  };
+  document.getElementById('installBtn').onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById('installBtn').hidden = true;
+  };
+  document.getElementById('reset').onclick = async () => {
+    if (!await confirmModal({ title: 'Start over?', text: 'This erases all progress saved in this browser: every completed lesson and confirmed phrase. Your daily backups are kept.', yes: 'Yes, start over', danger: true, icon: 'trash' })) return;
+    S = freshState(); save(); show('dashboard'); toast(`Progress erased. Starting from 0/${N_LESSONS}.`);
+  };
+}
+
+/* Confirmation pop-up for actions that replace or erase progress. Cancel has the focus, and the confirm
+   button only works after a short pause, so a double tap or a stray tap can't confirm by accident. */
+function confirmModal({ title, text, yes, danger = false, icon = 'alert' }){
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.className = 'modal'; d.setAttribute('aria-labelledby', 'mdl-t'); d.setAttribute('aria-describedby', 'mdl-d');
+    d.innerHTML = `<div class="mdl-in"><div class="mdl-ic${danger ? ' danger' : ''}">${ic(icon)}</div>
+      <h2 id="mdl-t">${title}</h2><p id="mdl-d">${text}</p>
+      <div class="mdl-btns"><button class="btn ghost" id="mdlNo">Cancel</button>
+        <button class="btn ${danger ? 'danger-solid' : 'primary'}" id="mdlYes" disabled>${yes}</button></div></div>`;
+    document.body.appendChild(d);
+    const done = v => { if (!d.open) return; d.close(); d.remove(); resolve(v); };
+    d.querySelector('#mdlNo').onclick = () => done(false);
+    d.querySelector('#mdlYes').onclick = () => done(true);
+    d.addEventListener('cancel', e => { e.preventDefault(); done(false); });        // Esc key / Android back
+    d.addEventListener('click', e => { if (e.target === d) done(false); });        // tap outside the box
+    d.showModal(); d.querySelector('#mdlNo').focus();
+    setTimeout(() => { const y = d.querySelector('#mdlYes'); if (y) y.disabled = false; }, 800);
+  });
+}
+
+function finished(){
+  $app.classList.remove('wide');
+  $app.innerHTML = `<div class="card" style="text-align:center;padding:36px 20px">
+    <div class="logo" style="width:64px;height:64px;margin:0 auto 14px;border-radius:18px">${ic('cap', 'lg')}</div>
+    <h1 class="title">Mabrouk! You finished all ${N_LESSONS} lessons.</h1><p class="muted">All ${MODULES.length} modules complete. Revisit any lesson from Search to review it.</p>
+    <button class="btn primary" onclick="show('search')">${ic('search', 'sm')}Review phrases</button>
+    ${HAS_M9 ? `<button class="btn ghost" style="margin-top:10px" onclick="show('m9')">Module 09: guide and Conversation Lab</button>` : ''}</div>`;
+}
+
+document.getElementById('logoMark').innerHTML = ic('steth');
+// The third tab is "Settings": it holds the tutor key, backups and install steps as well as the progress summary.
+const NAV = { dashboard: ['home', 'Home'], search: ['search', 'Search'], tr: ['languages', 'Translator'], progress: ['gear', 'Settings'] };
+document.querySelectorAll('#nav button').forEach(b => { const [i, t] = NAV[b.dataset.v]; b.innerHTML = `<span class="tab-ic">${ic(i)}</span><span>${t}</span>`; b.onclick = () => show(b.dataset.v); });
+show('dashboard');
+dailyBackup(); setInterval(dailyBackup, 60000);                     // catch up a missed 23:00, then check every minute
+/* Ask the browser to keep this app's data (progress, daily backups, Translator recordings) even when the phone runs short
+   of space; otherwise it may clear it. Chrome decides by itself without asking her (an installed app is normally kept). */
+function keepStorage(){ try { const s = navigator.storage; if (s?.persist) return s.persisted().then(p => p || s.persist()).catch(() => false); } catch {} return Promise.resolve(false); }
+keepStorage();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dailyBackup(); });
+
+/* Add to Home Screen: Android Chrome offers its own install prompt, which the Progress page can show. */
+function isInstalled(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; const c = document.getElementById('installBtn'); if (c) c.hidden = false; renderAppBar(); });
+addEventListener('appinstalled', () => { installPrompt = null; const c = document.getElementById('installCard'); if (c) c.hidden = true; renderAppBar(); });
+
+/* A banner under the header, shown at most once per kind, and never once dismissed:
+   - Android phones and tablets: offer to install the app (uses Chrome's own install prompt).
+   - The iPhone/iPad Home Screen app with no progress yet: explain how to bring progress over from Safari. */
+function flagOff(k){ try { return localStorage.getItem(k) === '1'; } catch { return false; } }
+function setFlagOff(k){ try { localStorage.setItem(k, '1'); } catch {} }
+function renderAppBar(){
+  const bar = document.getElementById('appbar'); if (!bar) return;
+  const noProgress = !S.completed.length && !Object.keys(S.lessons).length;
+  let kind = null;
+  if (installPrompt && !isInstalled() && matchMedia('(pointer: coarse)').matches && !flagOff('eaa_install_banner_off')) kind = 'install';
+  else if (isIOS && isInstalled() && noProgress && !flagOff('eaa_ios_move_hint_off')) kind = 'iosmove';
+  bar.hidden = !kind; if (!kind) return (bar.innerHTML = '');
+  const close = `<button class="btn" id="appbarNo">${kind === 'install' ? 'Not now' : 'Got it'}</button>`;
+  bar.innerHTML = kind === 'install'
+    ? `<div class="note">${ic('phone')}<div><b>Install the academy as an app.</b> It gets its own icon and opens full screen.</div><button class="btn" id="appbarYes">${ic('download', 'sm')}Install</button>${close}</div>`
+    : `<div class="note">${ic('info')}<div><b>Started in Safari before?</b> Your progress there stays in Safari. To bring it here: in Safari, open Settings and tap <b>Save backup file</b>; then here, open Settings and tap <b>Load backup file</b>.</div>${close}</div>`;
+  document.getElementById('appbarNo').onclick = () => { setFlagOff(kind === 'install' ? 'eaa_install_banner_off' : 'eaa_ios_move_hint_off'); renderAppBar(); };
+  const yes = document.getElementById('appbarYes');
+  if (yes) yes.onclick = async () => { if (!installPrompt) return; installPrompt.prompt(); const r = await installPrompt.userChoice; installPrompt = null;
+    if (r?.outcome !== 'accepted') setFlagOff('eaa_install_banner_off'); renderAppBar(); };
+}
+
+/* ---------- Microphone permission ----------
+   The voice tutor needs the microphone. A banner shows while it is off, with a button to turn it on. */
+let micState = 'prompt';   // granted | prompt | denied | nomic | unsupported
+function renderMicBar(){
+  const bar = document.getElementById('micbar');
+  const btn = label => `<button class="btn" onclick="requestMic()">${ic('mic', 'sm')}${label}</button>`;
+  // How to unblock depends on where the app runs: the installed app has no address bar.
+  const unblock = !isInstalled() ? `tap the lock or <b>ⓘ</b> icon next to the web address, set <b>Microphone</b> to <b>Allow</b>, then reload the page.`
+    : isIOS ? `open your phone's <b>Settings</b>, find <b>Safari</b>, then <b>Microphone</b>, and choose <b>Allow</b>. Then reopen the academy.`
+    : `press and hold the academy's icon, tap <b>App info</b> (ⓘ), then <b>Permissions</b> or <b>Site settings</b>, and allow the <b>Microphone</b>. Then reopen the academy.`;
+  const html = flagOff('eaa_mic_banner_off_' + micState) ? null : {       // "Not now" hides the banner for that state
+    prompt: note('mic', `<b>Microphone is off.</b> Talking with the tutor needs it.`) ,
+    denied: warn(`<b>Microphone is blocked.</b> To talk with the voice tutor: ${unblock}`),
+    nomic: warn(`<b>No microphone was found.</b> Connect or switch on a microphone to talk with the voice tutor, then tap Try again.`),
+    unsupported: warn(`<b>This browser can't use the microphone here.</b> Open the app in Chrome, Edge or Safari to talk with the voice tutor.`),
+  }[micState];
+  bar.hidden = !html;
+  if (!html) return (bar.innerHTML = '');
+  bar.innerHTML = html;
+  bar.firstElementChild.insertAdjacentHTML('beforeend', (micState !== 'unsupported' ? btn(micState === 'prompt' ? 'Turn on microphone' : 'Try again') : '') +
+    `<button class="btn" id="micNo">Not now</button>`);
+  // Listen, Slowly and the rest of the app work without the microphone, so the banner can be put away.
+  document.getElementById('micNo').onclick = () => { setFlagOff('eaa_mic_banner_off_' + micState); renderMicBar(); };
+}
+function setMic(state){ micState = state; if (state === 'granted') localStorage.setItem('mic_ok', '1'); renderMicBar(); }
+async function requestMic(){
+  if (!navigator.mediaDevices?.getUserMedia) return setMic('unsupported');
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());                      // only asking permission; release the mic straight away
+    setMic('granted');
+  } catch (err){
+    if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') return setMic('nomic');
+    localStorage.removeItem('mic_ok');
+    // A dismissed prompt is still "prompt"; a refusal is "denied".
+    const p = await navigator.permissions?.query({ name: 'microphone' }).catch(() => null);
+    setMic(p && p.state === 'prompt' ? 'prompt' : 'denied');
+  }
+}
+// The app never asks for the microphone by itself when it opens (browsers often block a request that comes before any tap).
+// The browser asks the first time she starts the tutor; until then the banner offers to turn it on.
+async function initMic(){
+  if (!navigator.mediaDevices?.getUserMedia) return setMic('unsupported');
+  const p = await navigator.permissions?.query({ name: 'microphone' }).catch(() => null);
+  if (p){
+    p.onchange = () => setMic(p.state);                          // follows changes made in the browser's site settings (and her first "Allow")
+    if (p.state !== 'prompt') return setMic(p.state);
+  } else if (localStorage.getItem('mic_ok')) return setMic('granted');   // browsers without the Permissions API
+  setMic('prompt');
+}
+initMic();
+</script>
+</body>
+</html>
